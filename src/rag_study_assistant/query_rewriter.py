@@ -1,12 +1,10 @@
-
 """Rewrite follow-up questions using recent conversation history."""
 
 import json
 import logging
 
-from ollama import chat
-
 from rag_study_assistant.config import get_config
+from rag_study_assistant.ollama_client import get_ollama_client
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +54,7 @@ Latest user question:
 Return the standalone version of the latest question according to your rules."""
 
     try:
-        response = chat(
+        response = get_ollama_client().chat(
             model=get_config().generation.model,
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},

@@ -7,7 +7,6 @@ from typing import Literal, TypedDict
 
 import redis
 
-
 Role = Literal["user", "assistant"]
 
 
@@ -18,7 +17,9 @@ class ConversationMessage(TypedDict):
 
 
 class ConversationStore:
-    def __init__(self, redis_url: str | None = None, max_messages: int = 20, ttl_seconds: int = 86400):
+    def __init__(
+        self, redis_url: str | None = None, max_messages: int = 20, ttl_seconds: int = 86400
+    ):
         if max_messages < 1:
             raise ValueError("max_messages must be at least 1.")
         if ttl_seconds < 1:
@@ -64,7 +65,9 @@ class ConversationStore:
             pipeline.expire(key, self.ttl_seconds)
             pipeline.execute()
 
-    def get_recent_messages(self, conversation_id: str, limit: int = 10) -> list[ConversationMessage]:
+    def get_recent_messages(
+        self, conversation_id: str, limit: int = 10
+    ) -> list[ConversationMessage]:
         """Return the most recent messages in chronological order."""
         if limit < 1:
             raise ValueError("limit must be at least 1.")

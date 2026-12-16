@@ -1,4 +1,3 @@
-
 """Request and response models for the chat API."""
 
 from uuid import UUID

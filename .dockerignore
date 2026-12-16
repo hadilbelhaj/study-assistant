@@ -1,0 +1,15 @@
+
+.venv/
+.git/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+data/
+notebooks/
+evaluation/
+.pytest_cache/
+.ruff_cache/

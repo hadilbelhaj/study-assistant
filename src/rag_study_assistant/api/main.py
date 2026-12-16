@@ -1,20 +1,19 @@
-
 """FastAPI application for the RAG study assistant."""
 
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
-from ollama import list as ollama_list
+from fastapi.staticfiles import StaticFiles
 
 from rag_study_assistant.api.schemas import ChatRequest, ChatResponse
 from rag_study_assistant.conversation_store import ConversationStore
+from rag_study_assistant.ollama_client import get_ollama_client
 from rag_study_assistant.qdrant_storage import get_qdrant_client
 from rag_study_assistant.rag import rag_query
-from pathlib import Path
-from fastapi.staticfiles import StaticFiles
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -64,7 +63,7 @@ def readiness(request: Request):
         finally:
             qdrant_client.close()
 
-        ollama_list()
+        get_ollama_client().list()
 
         return {"status": "ready"}
 
@@ -104,6 +103,8 @@ def chat_endpoint(payload: ChatRequest, request: Request):
             status_code=500,
             detail="The assistant could not process your request.",
         )
+
+
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 app.mount(

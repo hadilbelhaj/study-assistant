@@ -5,7 +5,9 @@ from rag_study_assistant.qdrant_storage import hybrid_search
 from rag_study_assistant.reranker import rerank
 
 
-def retrieve_stages(query: str, k: int | None = None, metadata_filter: dict | None = None) -> dict[str, list[dict]]:
+def retrieve_stages(
+    query: str, k: int | None = None, metadata_filter: dict | None = None
+) -> dict[str, list[dict]]:
     config = get_config()
     top_k = k if k is not None else config.retrieval.top_k
     candidate_k = config.retrieval.candidate_k

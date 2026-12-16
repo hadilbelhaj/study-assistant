@@ -15,22 +15,28 @@ def get_reranker_model() -> CrossEncoder:
     return CrossEncoder(config.reranker.model)
 
 
-def rerank(query: str,chunks: list[dict],top_k: int,) -> list[dict]:
+def rerank(
+    query: str,
+    chunks: list[dict],
+    top_k: int,
+) -> list[dict]:
 
     model = get_reranker_model()
 
-    pairs = [
-        (query, chunk["text"])
-        for chunk in chunks
-    ]
+    pairs = [(query, chunk["text"]) for chunk in chunks]
 
     scores = model.predict(pairs)
 
     ranked_chunks = []
 
     for chunk, score in zip(chunks, scores):
-        ranked_chunks.append({**chunk,"rerank_score": float(score),})
+        ranked_chunks.append(
+            {
+                **chunk,
+                "rerank_score": float(score),
+            }
+        )
 
-    ranked_chunks.sort(key=lambda chunk: chunk["rerank_score"],reverse=True)
+    ranked_chunks.sort(key=lambda chunk: chunk["rerank_score"], reverse=True)
 
     return ranked_chunks[:top_k]

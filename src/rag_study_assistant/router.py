@@ -8,12 +8,14 @@ _PATTERNS = {
     "bye": r"(au revoir|bye|à bientôt|a bientot|à plus|a plus|bonne (journée|soirée|nuit))",
     "ack": r"(ok|okay|d'accord|super|parfait|cool|top|génial|nickel|compris)",
     "howru": r"(ça va|ca va|comment (ça|ca) va|comment vas-tu)",
-    "affection": r"(je t'? ?aime|bravo|félicitations|tu es (super|génial|top)|t'es (super|génial|top))",
+    "affection": (
+        r"(je t'? ?aime|bravo|félicitations|tu es (super|génial|top)|"
+        r"t'es (super|génial|top))"
+    ),
 }
 
 _COMPILED = {
-    kind: re.compile(rf"^\s*{p}\s*[!.?😊🙏👍]*\s*$", re.IGNORECASE)
-    for kind, p in _PATTERNS.items()
+    kind: re.compile(rf"^\s*{p}\s*[!.?😊🙏👍]*\s*$", re.IGNORECASE) for kind, p in _PATTERNS.items()
 }
 
 REPLIES = {

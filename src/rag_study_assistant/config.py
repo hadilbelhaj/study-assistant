@@ -1,7 +1,9 @@
 """Central application configuration."""
 
+import os
 from functools import lru_cache
 from pathlib import Path
+
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -10,6 +12,7 @@ class EmbeddingConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     model: str
     dimension: int = Field(gt=0)
+
 
 class GenerationConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -44,6 +47,7 @@ class RerankerConfig(BaseModel):
 
     model: str
 
+
 class QdrantConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     url: str
@@ -61,19 +65,23 @@ class AppConfig(BaseModel):
     reranker: RerankerConfig
     qdrant: QdrantConfig
 
+
 @lru_cache(maxsize=1)
 def get_config() -> AppConfig:
-    """Load and validate config.yaml once."""
+    """Load, override, and validate application configuration."""
 
     config_path = Path("config.yaml")
 
     if not config_path.exists():
-        raise FileNotFoundError(
-            f"Configuration file not found: "
-            f"{config_path.resolve()}"
-        )
+        raise FileNotFoundError(f"Configuration file not found: {config_path.resolve()}")
 
-    with config_path.open("r",encoding="utf-8",) as file:
+    with config_path.open("r", encoding="utf-8") as file:
         raw_config = yaml.safe_load(file)
+
+    # Infrastructure configuration can be overridden by environment variables.
+    raw_config["qdrant"]["url"] = os.getenv(
+        "QDRANT_URL",
+        raw_config["qdrant"]["url"],
+    )
 
     return AppConfig.model_validate(raw_config)

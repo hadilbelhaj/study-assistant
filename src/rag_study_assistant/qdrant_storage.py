@@ -5,7 +5,6 @@ from qdrant_client import QdrantClient, models
 from rag_study_assistant.config import get_config
 from rag_study_assistant.embed import embed_query, embed_texts
 
-
 FILTER_FIELDS = ["course", "study_year", "semester"]
 
 
@@ -94,7 +93,9 @@ def upsert_chunks(chunks: list[dict]) -> None:
     )
 
 
-def hybrid_search(query: str, limit: int = 5, candidate_k: int = 20, metadata_filter: dict | None = None) -> list:
+def hybrid_search(
+    query: str, limit: int = 5, candidate_k: int = 20, metadata_filter: dict | None = None
+) -> list:
     config = get_config()
     client = get_qdrant_client()
     query_filter = build_filter(metadata_filter)

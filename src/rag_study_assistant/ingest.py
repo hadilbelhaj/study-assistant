@@ -20,7 +20,6 @@ from rag_study_assistant.config import get_config
 from rag_study_assistant.language import detect_language
 from rag_study_assistant.schemas import Chunk
 
-
 logger = logging.getLogger(__name__)
 
 PREFIX_INFO = {
@@ -38,6 +37,7 @@ PROPER_NOUNS = {
 
 FILENAME_PATTERN = re.compile(r"([a-z]+)(\d+)(?:-part(\d+))?-(.+)")
 MIN_CHUNK_CHARS = 80
+
 
 def get_document_id(pdf_path: Path) -> str:
     """Return the SHA-256 hash of the PDF content."""
@@ -93,9 +93,7 @@ def resolve_metadata(pdf_path: Path, raw_dir: Path) -> dict:
     course = course.lower().strip()
 
     if semester not in {"S1", "S2"}:
-        raise ValueError(
-            f"Invalid semester '{semester}' in {pdf_path}. Expected S1 or S2."
-        )
+        raise ValueError(f"Invalid semester '{semester}' in {pdf_path}. Expected S1 or S2.")
 
     stem = pdf_path.stem.lower()
     match = FILENAME_PATTERN.fullmatch(stem)
@@ -191,7 +189,9 @@ def make_chunk_id(document_id: str, chunk_index: int, text: str) -> uuid.UUID:
     return uuid.uuid5(uuid.NAMESPACE_URL, identity)
 
 
-def chunk_document(document, metadata: dict, document_id: str, language: str, chunker: HybridChunker) -> list[Chunk]:
+def chunk_document(
+    document, metadata: dict, document_id: str, language: str, chunker: HybridChunker
+) -> list[Chunk]:
     """Chunk a DoclingDocument and convert its chunks to the project schema."""
     chunks = []
 
@@ -227,7 +227,13 @@ def chunk_document(document, metadata: dict, document_id: str, language: str, ch
     return chunks
 
 
-def ingest_pdf(pdf_path: Path, metadata: dict, document_id: str, converter: DocumentConverter, chunker: HybridChunker) -> list[Chunk]:
+def ingest_pdf(
+    pdf_path: Path,
+    metadata: dict,
+    document_id: str,
+    converter: DocumentConverter,
+    chunker: HybridChunker,
+) -> list[Chunk]:
     """Run extraction -> language detection -> chunking."""
     document = extract_document(pdf_path, converter)
 
@@ -259,14 +265,18 @@ def save_chunks(chunks: list[Chunk], pdf_path: Path, raw_dir: Path, processed_di
 
     with output_path.open("w", encoding="utf-8") as file:
         for chunk in chunks:
-            file.write(
-                json.dumps(chunk.model_dump(mode="json"), ensure_ascii=False) + "\n"
-            )
+            file.write(json.dumps(chunk.model_dump(mode="json"), ensure_ascii=False) + "\n")
 
     return output_path
 
 
-def process_pdf(pdf_path: Path, raw_dir: Path, processed_dir: Path, converter: DocumentConverter, chunker: HybridChunker) -> tuple[str, Path] | None:
+def process_pdf(
+    pdf_path: Path,
+    raw_dir: Path,
+    processed_dir: Path,
+    converter: DocumentConverter,
+    chunker: HybridChunker,
+) -> tuple[str, Path] | None:
     """Process one PDF from extraction through JSONL persistence."""
     document_id = get_document_id(pdf_path)
     metadata = resolve_metadata(pdf_path, raw_dir)
@@ -321,7 +331,13 @@ def main() -> None:
         logger.info("Processing document %s", pdf_path.name)
 
         try:
-            result = process_pdf(pdf_path=pdf_path,raw_dir=raw_dir,processed_dir=processed_dir,converter=converter,chunker=chunker,)
+            result = process_pdf(
+                pdf_path=pdf_path,
+                raw_dir=raw_dir,
+                processed_dir=processed_dir,
+                converter=converter,
+                chunker=chunker,
+            )
             if result is None:
                 logger.warning("No chunks generated for %s", pdf_path.name)
                 continue
@@ -336,6 +352,7 @@ def main() -> None:
 
         except Exception:
             logger.exception("Failed to process %s", pdf_path)
+
 
 if __name__ == "__main__":
     main()
