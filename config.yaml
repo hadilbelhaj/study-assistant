@@ -27,8 +27,8 @@ paths:
   processed_dir: "data/processed"
 
 retrieval:
-  top_k: 5
-  candidate_k: 20
+  top_k: 8
+  candidate_k: 32
 
 reranker:
   model: "Qwen/Qwen3-Reranker-0.6B"

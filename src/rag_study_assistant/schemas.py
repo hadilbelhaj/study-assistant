@@ -1,7 +1,7 @@
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Chunk(BaseModel):
@@ -35,4 +35,11 @@ class EvaluationExample(BaseModel):
     study_year: str
     semester: Literal["S1", "S2"]
 
-    relevant_chunk_ids: list[str] = Field(min_length=1)
+    answerable: bool = True
+    relevant_chunk_ids: list[str]
+
+    @model_validator(mode="after")
+    def validate_labels(self) -> "EvaluationExample":
+        if bool(self.relevant_chunk_ids) != self.answerable:
+            raise ValueError("Only answerable questions must have relevant chunk IDs")
+        return self

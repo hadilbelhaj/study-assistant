@@ -36,12 +36,7 @@ def rag_query(
         retrieval_query = rewrite_query(query, history) if has_previous_question else query
 
         chunks = retrieve(retrieval_query, metadata_filter=metadata_filter)
-        print("REWRITTEN:", retrieval_query)
-        print("CHUNKS FOUND:", len(chunks))
-        for c in chunks:
-            print("-----")
-            print(c["text"])
-        result = generate(retrieval_query, chunks)
+        result = generate(retrieval_query, chunks, original_query=query)
 
     if conversation_store is not None and conversation_id is not None:
         conversation_store.add_message(conversation_id, "user", query)

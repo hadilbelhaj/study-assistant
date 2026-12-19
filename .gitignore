@@ -25,3 +25,4 @@ data/vectorstore/*
 
 # Eval outputs (keep the question sets, drop run logs)
 eval/*.log
+evaluation/runs/

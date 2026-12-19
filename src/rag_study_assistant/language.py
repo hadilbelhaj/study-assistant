@@ -1,5 +1,6 @@
-"""Language detection for ingested documents."""
+"""Language detection for ingested documents and student questions."""
 
+import re
 from functools import lru_cache
 
 from lingua import Language, LanguageDetectorBuilder
@@ -23,3 +24,15 @@ def detect_language(text: str) -> str:
     if language == Language.FRENCH:
         return "fr"
     raise ValueError("Unable to detect the document language as English or French.")
+
+
+def answer_language(question: str) -> str:
+    """Prefer an explicit output language over the language of the original message."""
+    request = re.search(r"\b(?:in|en)\s+(english|anglais|french|fran[çc]ais)\b", question, re.I)
+    if request:
+        return "English" if request[1].lower() in {"english", "anglais"} else "French"
+    try:
+        return {"fr": "French", "en": "English"}[detect_language(question)]
+    except ValueError:
+        # A formula or code fragment alone may contain no identifiable prose.
+        return "the language of the student question"

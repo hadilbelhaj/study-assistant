@@ -17,6 +17,7 @@ class SourceResponse(BaseModel):
 
     id: str
     chunk_id: str | None = None
+    chunk_ids: list[str] = Field(default_factory=list)
     course: str | None = None
     lecture: str | None = None
     section: str | None = None

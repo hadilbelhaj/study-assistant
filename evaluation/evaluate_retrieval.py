@@ -1,16 +1,27 @@
+import argparse
 import json
 from pathlib import Path
 
-from rag_study_assistant.retrieve import retrieve_stages
-
+from rag_study_assistant.schemas import EvaluationExample
 
 K_VALUES = [1, 3, 5, 10]
 METHODS = ["hybrid", "reranked"]
 
 
-def load_questions(path: Path) -> list[dict]:
+def load_questions(path: Path, split: str = "dev") -> list[dict]:
+    """Load only labeled retrieval cases. Abstention is a generation task."""
     with path.open(encoding="utf-8") as file:
-        return json.load(file)
+        questions = json.load(file)
+    selected = []
+    for question in questions:
+        if question["split"] != split:
+            continue
+        example = EvaluationExample.model_validate(question)
+        if example.answerable:
+            selected.append(question)
+    if not selected:
+        raise ValueError(f"No answerable questions in split {split!r}")
+    return selected
 
 
 def calculate_metrics(ranked_results: list[dict], relevant_ids: set[str]) -> dict:
@@ -34,11 +45,14 @@ def calculate_metrics(ranked_results: list[dict], relevant_ids: set[str]) -> dic
 
 
 def evaluate_question(question: dict) -> dict:
+    from rag_study_assistant.retrieve import retrieve_stages
+
     relevant_ids = {str(chunk_id) for chunk_id in question["relevant_chunk_ids"]}
 
     stages = retrieve_stages(
         query=question["question"],
         k=max(K_VALUES),
+        metadata_filter=question["metadata_filter"],
     )
 
     return {
@@ -107,7 +121,11 @@ def print_failures(results: list[dict]) -> None:
 
 
 def main() -> None:
-    questions = load_questions(Path("evaluation/questions.json"))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--split", choices=("dev", "heldout"), default="dev")
+    args = parser.parse_args()
+    questions = load_questions(Path(__file__).with_name("questions.json"), args.split)
+    print(f"Retrieval split {args.split} (answerable only)")
     results = [evaluate_question(question) for question in questions]
 
     print_summary(results)

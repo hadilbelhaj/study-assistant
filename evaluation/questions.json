@@ -1,299 +1,1181 @@
 [
   {
     "id": "q001",
-    "question": "Salut ! Est-ce que quelqu'un peut m'expliquer la différence exacte entre une transmission synchrone et asynchrone ? Je m'embrouille un peu avec l'histoire d'horloge partagée.",
-    "course": "communication_numerique",
+    "split": "dev",
+    "language": "fr",
+    "category": "comparison",
+    "course": "communication-numerique",
     "study_year": "1dni",
     "semester": "S1",
-    "relevant_chunk_ids": []
+    "metadata_filter": null,
+    "question": "Dans un multiplexeur TDM, quelles liaisons peuvent être asynchrones et comment repère-t-on le début de trame ?",
+    "answerable": true,
+    "expected_answer": "Les voies basse vitesse peuvent être synchrones ou asynchrones. La ligne haute vitesse est synchrone. L’intervalle de temps de synchronisation marque le début de la trame et permet de cadrer la lecture des voies.",
+    "expected_concepts": [
+      "VBV synchrones ou asynchrones",
+      "ligne HV synchrone",
+      "IT de synchronisation et cadrage"
+    ],
+    "relevant_chunk_ids": [
+      "c5293aeb-5f0f-5036-891f-8a4b6e451455"
+    ],
+    "evidence": {
+      "c5293aeb-5f0f-5036-891f-8a4b6e451455": {
+        "source_file": "lecture1-part3-elements-de-base-et-supports-de-transmission-de-donnees.pdf",
+        "page_start": 26,
+        "page_end": 27,
+        "pdf_pages": [
+          26
+        ],
+        "anchor": "VBV"
+      }
+    },
+    "grading_rationale": "Distinguer les lignes HV et VBV et donner la fonction de l’IT. Le passage traite du TDM, pas d’une comparaison générale des horloges."
   },
   {
     "id": "q002",
-    "question": "SVP dans le cours du prof Rejeb, c'est quoi le rôle du théorème de Shannon pour l'échantillonnage ? J'ai pas bien compris pourquoi Fe doit être >= 2*Fmax.",
-    "course": "communication_numerique",
+    "split": "dev",
+    "language": "fr",
+    "category": "definition",
+    "course": "communication-numerique",
     "study_year": "1dni",
     "semester": "S1",
+    "metadata_filter": null,
+    "question": "Pour un signal limité à Fmax, quelle condition de Shannon le cours impose-t-il à la fréquence d’échantillonnage Fe ? Où sont centrées les répétitions du spectre ?",
+    "answerable": true,
+    "expected_answer": "Fe doit être au moins égale à deux fois Fmax. Le cours situe les répétitions autour de Fe, 2Fe et des multiples suivants de Fe.",
+    "expected_concepts": [
+      "Fe ≥ 2 × Fmax",
+      "centres aux multiples de Fe"
+    ],
     "relevant_chunk_ids": [
       "d4492ad8-0396-53e7-9eed-485ea0065c0e"
-    ]
+    ],
+    "evidence": {
+      "d4492ad8-0396-53e7-9eed-485ea0065c0e": {
+        "source_file": "lecture1-part1-elements-de-base-et-supports-de-transmission-de-donnees.pdf",
+        "page_start": 5,
+        "page_end": 12,
+        "pdf_pages": [
+          5
+        ],
+        "anchor": "Shannon"
+      }
+    },
+    "grading_rationale": "Exiger la borne et les centres du spectre. La seule formule ne répond pas à la seconde partie."
   },
   {
-      "id": "q003",
-      "question": "Salut ! Quelqu'un peut m'expliquer la différence entre une paire torsadée UTP, FTP et STP d'après le cours du prof Rejeb, et quels sont ses facteurs de caractérisation ?",
-      "course": "communication-numerique",
-      "study_year": "1dni",
-      "semester": "S1",
-      "relevant_chunk_ids": [
-        "5ed36263-2039-52e3-a831-224f490a7aac"
-      ]
+    "id": "q003",
+    "split": "dev",
+    "language": "fr",
+    "category": "comparison",
+    "course": "communication-numerique",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Qu’est-ce qui distingue les paires torsadées UTP, FTP et STP ? Quels sont les quatre facteurs de caractérisation cités dans le cours ?",
+    "answerable": true,
+    "expected_answer": "UTP est une paire non blindée, FTP une paire écrantée et STP une paire blindée. Le cours cite l’impédance caractéristique, la bande passante, l’atténuation et la diaphonie.",
+    "expected_concepts": [
+      "UTP non blindée",
+      "FTP écrantée",
+      "STP blindée",
+      "impédance caractéristique",
+      "bande passante",
+      "atténuation",
+      "diaphonie"
+    ],
+    "relevant_chunk_ids": [
+      "5ed36263-2039-52e3-a831-224f490a7aac"
+    ],
+    "evidence": {
+      "5ed36263-2039-52e3-a831-224f490a7aac": {
+        "source_file": "lecture1-part3-elements-de-base-et-supports-de-transmission-de-donnees.pdf",
+        "page_start": 1,
+        "page_end": 2,
+        "pdf_pages": [
+          1
+        ],
+        "anchor": "diaphonie"
+      }
     },
-    {
-      "id": "q004",
-      "question": "SVP dans la partie sur les câbles coaxiaux, c'est quoi les principaux avantages et inconvénients cités dans le support de cours ?",
-      "course": "communication-numerique",
-      "study_year": "1dni",
-      "semester": "S1",
-      "relevant_chunk_ids": [
-        "ba462fde-3069-5fe8-b847-c33a443e9fa0",
-        "d9d346c9-11de-5c9a-bcc2-d711704f5947"
-      ]
+    "grading_rationale": "Associer chaque sigle à sa protection et citer les quatre facteurs. La catégorie du câble ne remplace pas la diaphonie."
+  },
+  {
+    "id": "q004",
+    "split": "heldout",
+    "language": "fr",
+    "category": "comparison",
+    "course": "communication-numerique",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Par rapport à la paire torsadée, quels avantages électriques et de débit offre le câble coaxial ? Quelles sont ses trois contraintes physiques ?",
+    "answerable": true,
+    "expected_answer": "Le coaxial a de meilleures caractéristiques électriques, autorise des débits plus élevés et est peu sensible aux perturbations électromagnétiques extérieures. Ses contraintes sont le rayon de courbure, l’encombrement et l’inextensibilité.",
+    "expected_concepts": [
+      "caractéristiques électriques",
+      "débit supérieur",
+      "faible sensibilité aux perturbations",
+      "rayon de courbure",
+      "encombrement",
+      "inextensibilité"
+    ],
+    "relevant_chunk_ids": [
+      "21ccecdd-a219-5fb2-9482-9c8574290dff",
+      "07b77dbc-cd85-5702-9727-5e210710fc7a"
+    ],
+    "evidence": {
+      "21ccecdd-a219-5fb2-9482-9c8574290dff": {
+        "source_file": "lecture1-part3-elements-de-base-et-supports-de-transmission-de-donnees.pdf",
+        "page_start": 4,
+        "page_end": 4,
+        "pdf_pages": [
+          4
+        ],
+        "anchor": "perturbations"
+      },
+      "07b77dbc-cd85-5702-9727-5e210710fc7a": {
+        "source_file": "lecture1-part3-elements-de-base-et-supports-de-transmission-de-donnees.pdf",
+        "page_start": 4,
+        "page_end": 5,
+        "pdf_pages": [
+          4
+        ],
+        "anchor": "inextensibilité"
+      }
     },
-    {
-      "id": "q005",
-      "question": "Bonjour, c'est quoi l'intérêt de la bande de garde dans le multiplexage fréquentiel (FDM) selon le cours ?",
-      "course": "communication-numerique",
-      "study_year": "1dni",
-      "semester": "S1",
-      "relevant_chunk_ids": [
-        "fa4b70ad-393f-5add-988c-16b979468cdb"
-      ]
+    "grading_rationale": "Les avantages et les contraintes occupent deux fragments de la même page. Un seul fragment ne couvre pas les deux listes."
+  },
+  {
+    "id": "q005",
+    "split": "dev",
+    "language": "fr",
+    "category": "mechanism",
+    "course": "communication-numerique",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "En multiplexage fréquentiel, à quoi sert la bande de garde et que devient la bande d’un canal inutilisé ?",
+    "answerable": true,
+    "expected_answer": "La bande de garde sépare les canaux pour éviter l’intermodulation. La bande affectée à un canal inutilisé est perdue.",
+    "expected_concepts": [
+      "séparation des canaux",
+      "intermodulation",
+      "bande inutilisée perdue"
+    ],
+    "relevant_chunk_ids": [
+      "c24bb1f3-4c17-5f81-8f3f-ec0ac40575e6"
+    ],
+    "evidence": {
+      "c24bb1f3-4c17-5f81-8f3f-ec0ac40575e6": {
+        "source_file": "lecture1-part3-elements-de-base-et-supports-de-transmission-de-donnees.pdf",
+        "page_start": 22,
+        "page_end": 24,
+        "pdf_pages": [
+          22
+        ],
+        "anchor": "intermodulation"
+      }
     },
-    {
-      "id": "q006",
-      "question": "J'ai du mal avec la trame MIC : à quoi servent exactement l'IT 0 et l'IT 16 selon la présentation ?",
-      "course": "communication-numerique",
-      "study_year": "1dni",
-      "semester": "S1",
-      "relevant_chunk_ids": [
-        "9afc1d1f-1d8f-507b-8133-4a5527cce3e5"
-      ]
+    "grading_rationale": "Distinguer la fonction de la bande de garde du sort de la bande inutilisée."
+  },
+  {
+    "id": "q006",
+    "split": "heldout",
+    "language": "fr",
+    "category": "comparison",
+    "course": "communication-numerique",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Dans une multitrame MIC, à quoi servent l’IT 0 des trames paires et impaires et l’IT 16 de la trame 0 et des autres trames ?",
+    "answerable": true,
+    "expected_answer": "Dans les trames paires, l’IT 0 porte le mot de verrouillage qui repère les intervalles. Dans les impaires, il porte le mot de fonctions pour les alarmes. L’IT 16 de la trame 0 assure la supervision et le cadrage. Dans les autres trames, il transporte la signalisation des communications.",
+    "expected_concepts": [
+      "IT 0 pair MVT",
+      "IT 0 impair MFT et alarmes",
+      "IT 16 trame 0 supervision et cadrage",
+      "IT 16 autres trames signalisation"
+    ],
+    "relevant_chunk_ids": [
+      "19d9ea53-10d0-5570-865d-64ffd8b06d0d"
+    ],
+    "evidence": {
+      "19d9ea53-10d0-5570-865d-64ffd8b06d0d": {
+        "source_file": "lecture1-part3-elements-de-base-et-supports-de-transmission-de-donnees.pdf",
+        "page_start": 29,
+        "page_end": 31,
+        "pdf_pages": [
+          29
+        ],
+        "anchor": "supervision"
+      }
     },
-    {
-      "id": "q007",
-      "question": "Est-ce que quelqu'un peut me rappeler les différences de temps de transmission Terre-satellite et d'altitude entre GEO, MEO et LEO dans le tableau du cours ?",
-      "course": "communication-numerique",
-      "study_year": "1dni",
-      "semester": "S1",
-      "relevant_chunk_ids": [
-        "91fec893-145a-5091-964d-2fc08fc1dd3b"
-      ]
+    "grading_rationale": "Vérifier séparément les deux parités de l’IT 0 et les deux cas de l’IT 16."
+  },
+  {
+    "id": "q007",
+    "split": "dev",
+    "language": "fr",
+    "category": "table",
+    "course": "communication-numerique",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Quelles altitudes et quels temps de transmission Terre-satellite le tableau du cours donne-t-il pour GEO, MEO et LEO ?",
+    "answerable": true,
+    "expected_answer": "Le tableau indique pour GEO 36 000 km et 240 ms, pour MEO 2 000 à 12 000 km et 110 à 150 ms, et pour LEO 800 à 2 000 km et environ 50 ms.",
+    "expected_concepts": [
+      "GEO 36 000 km et 240 ms",
+      "MEO 2 000–12 000 km et 110–150 ms",
+      "LEO 800–2 000 km et environ 50 ms"
+    ],
+    "relevant_chunk_ids": [
+      "a2fbee8a-6f1e-5677-8cd4-ed6d3b6b51f5"
+    ],
+    "evidence": {
+      "a2fbee8a-6f1e-5677-8cd4-ed6d3b6b51f5": {
+        "source_file": "lecture1-part3-elements-de-base-et-supports-de-transmission-de-donnees.pdf",
+        "page_start": 16,
+        "page_end": 16,
+        "pdf_pages": [
+          16
+        ],
+        "anchor": "240 ms"
+      }
     },
-    {
-        "id": "q008",
-        "question": "Salut ! Quelle est la différence exacte entre une classe et un objet, et de quelles parties principales est composée une classe en Java[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "926bf1e2-68b8-5f6a-9cf5-6634c8fdc57d"
-        ]
+    "grading_rationale": "Comparer les trois paires altitude et durée avec les unités du tableau. Conserver les intervalles et l’approximation pour LEO."
+  },
+  {
+    "id": "q008",
+    "split": "dev",
+    "language": "fr",
+    "category": "definition",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Quelle différence y a-t-il entre une classe et un objet en Java ? Quelles sont les deux parties d’une classe ?",
+    "answerable": true,
+    "expected_answer": "La classe décrit la structure dont un objet est une instance. Les attributs représentent l’état de l’objet et les méthodes les opérations associées.",
+    "expected_concepts": [
+      "classe comme structure",
+      "objet comme instance",
+      "attributs et état",
+      "méthodes et opérations"
+    ],
+    "relevant_chunk_ids": [
+      "926bf1e2-68b8-5f6a-9cf5-6634c8fdc57d"
+    ],
+    "evidence": {
+      "926bf1e2-68b8-5f6a-9cf5-6634c8fdc57d": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 5,
+        "page_end": 5,
+        "pdf_pages": [
+          5
+        ],
+        "anchor": "attributs"
+      }
+    },
+    "grading_rationale": "Une définition de la classe seule ne suffit pas. Relier l’instance à la classe puis distinguer état et opérations."
+  },
+  {
+    "id": "q009",
+    "split": "dev",
+    "language": "fr",
+    "category": "syntax",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Quel problème les packages Java résolvent-ils ? Comment déclarer le sous-package com.dni.hello et à quoi correspondent les différents niveaux dans les dossiers ?",
+    "answerable": true,
+    "expected_answer": "Le nom du package fait partie du nom de la classe et évite les conflits de noms. La première ligne de code effective est package com.dni.hello; chaque point sépare un niveau de sous-package, associé à un sous-dossier.",
+    "expected_concepts": [
+      "conflits de noms",
+      "première ligne de code effective",
+      "package com.dni.hello",
+      "points et sous-dossiers"
+    ],
+    "relevant_chunk_ids": [
+      "f6386f12-45a2-55b6-97be-4d93ce99db34",
+      "1820f0ce-6ffe-5078-a459-2a70cf7b0ab0"
+    ],
+    "evidence": {
+      "f6386f12-45a2-55b6-97be-4d93ce99db34": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 7,
+        "page_end": 7,
+        "pdf_pages": [
+          7
+        ],
+        "anchor": "conflits de noms"
       },
-      {
-        "id": "q009 ",
-        "question": "SVP, pourquoi utilise-t-on les packages en Java et comment définir un package avec des sous-dossiers[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "f6386f12-45a2-55b6-97be-4d93ce99db34",
-          "1820f0ce-6ffe-5078-a459-2a70cf7b0ab0"
-        ]
+      "1820f0ce-6ffe-5078-a459-2a70cf7b0ab0": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 8,
+        "page_end": 8,
+        "pdf_pages": [
+          8
+        ],
+        "anchor": "com.dni.hello"
+      }
+    },
+    "grading_rationale": "Vérifier la résolution des conflits, la ligne de déclaration et le lien entre les niveaux du nom et les sous-dossiers."
+  },
+  {
+    "id": "q010",
+    "split": "dev",
+    "language": "fr",
+    "category": "enumeration",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Quels sont les quatre niveaux du tableau d’accessibilité en Java ? Quelles règles d’encapsulation le cours recommande-t-il pour les classes, attributs et méthodes ?",
+    "answerable": true,
+    "expected_answer": "Le tableau distingue public, protected, l’absence de modificateur et private. Le cours recommande des classes publiques, des attributs privés accessibles via getter et setter et des méthodes généralement publiques, sauf celles réservées à la classe.",
+    "expected_concepts": [
+      "public",
+      "protected",
+      "sans modificateur",
+      "private",
+      "classes publiques",
+      "attributs privés",
+      "getter et setter",
+      "méthodes généralement publiques sauf usage interne"
+    ],
+    "relevant_chunk_ids": [
+      "786f6c89-868c-58f6-baa4-2b8b9066e096",
+      "d4f3bc59-ef0b-5d9b-abe7-40ed7f38b757"
+    ],
+    "evidence": {
+      "786f6c89-868c-58f6-baa4-2b8b9066e096": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 11,
+        "page_end": 11,
+        "pdf_pages": [
+          11
+        ],
+        "anchor": "No modifier"
       },
-      {
-        "id": "q010",
-        "question": "Quels sont les modificateurs d'accessibilité en Java et quelles sont les règles recommandées pour bien respecter l'encapsulation des données[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "786f6c89-868c-58f6-baa4-2b8b9066e096",
-          "d4f3bc59-ef0b-5d9b-abe7-40ed7f38b757"
-        ]
+      "d4f3bc59-ef0b-5d9b-abe7-40ed7f38b757": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 12,
+        "page_end": 12,
+        "pdf_pages": [
+          12
+        ],
+        "anchor": "getter"
+      }
+    },
+    "grading_rationale": "Compter l’absence de modificateur comme quatrième cas. Distinguer les recommandations du cours des contraintes du langage."
+  },
+  {
+    "id": "q011",
+    "split": "dev",
+    "language": "fr",
+    "category": "definition",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Qu’est-ce qu’un constructeur Java et quand le compilateur fournit-il un constructeur par défaut implicite ?",
+    "answerable": true,
+    "expected_answer": "Un constructeur porte le nom de la classe et n’a aucun type de retour, même pas void. Le compilateur fournit le constructeur implicite si aucun constructeur n’est déclaré explicitement. Une déclaration explicite supprime cette création automatique.",
+    "expected_concepts": [
+      "nom de la classe",
+      "aucun type de retour",
+      "création implicite seulement en l’absence de constructeur déclaré"
+    ],
+    "relevant_chunk_ids": [
+      "423236c7-6548-52a8-99a5-c637b0ae0c74",
+      "585ee786-3228-5301-81d6-734f80e6a27b"
+    ],
+    "evidence": {
+      "423236c7-6548-52a8-99a5-c637b0ae0c74": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 15,
+        "page_end": 15,
+        "pdf_pages": [
+          15
+        ],
+        "anchor": "void"
       },
-      {
-        "id": "q011",
-        "question": "Est-ce que quelqu'un peut m'expliquer ce qu'est un constructeur, et que se passe-t-il si le programmeur ne crée aucun constructeur explicitement dans sa classe[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "423236c7-6548-52a8-99a5-c637b0ae0c74",
-          "585ee786-3228-5301-81d6-734f80e6a27b"
-        ]
+      "585ee786-3228-5301-81d6-734f80e6a27b": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 17,
+        "page_end": 18,
+        "pdf_pages": [
+          17
+        ],
+        "anchor": "implicite"
+      }
+    },
+    "grading_rationale": "Exiger les propriétés du constructeur et la condition de création implicite, sans confondre absence de constructeur et absence de paramètres."
+  },
+  {
+    "id": "q012",
+    "split": "dev",
+    "language": "fr",
+    "category": "comparison",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Quelle différence y a-t-il entre un attribut static et un attribut d’instance en Java ? Peut-on utiliser this dans une méthode statique ?",
+    "answerable": true,
+    "expected_answer": "Un attribut static appartient à la classe et est partagé par toutes ses instances. Chaque instance a ses propres valeurs pour les attributs d’instance. Une méthode statique ne peut pas utiliser this.",
+    "expected_concepts": [
+      "partage au niveau de la classe",
+      "valeurs propres à chaque instance",
+      "this interdit dans une méthode static"
+    ],
+    "relevant_chunk_ids": [
+      "b4f14405-a94f-5a01-becb-ef56ad813265",
+      "b6e0beba-8d11-5de9-8eea-35baa31dbed5",
+      "2554401d-0efd-5299-bdf1-6589a977f71c"
+    ],
+    "evidence": {
+      "b4f14405-a94f-5a01-becb-ef56ad813265": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 25,
+        "page_end": 25,
+        "pdf_pages": [
+          25
+        ],
+        "anchor": "partagée"
       },
-      {
-        "id": "q012",
-        "question": "Bonjour, c'est quoi la différence entre un attribut de classe (static) et un attribut d'instance, et est-ce qu'on a le droit d'utiliser 'this' dans une méthode statique[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "b4f14405-a94f-5a01-becb-ef56ad813265",
-          "2554401d-0efd-5299-bdf1-6589a977f71c"
-        ]
+      "b6e0beba-8d11-5de9-8eea-35baa31dbed5": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 24,
+        "page_end": 24,
+        "pdf_pages": [
+          24
+        ],
+        "anchor": "propres valeurs"
       },
-      {
-        "id": "q013",
-        "question": "Comment utiliser la classe Scanner pour lire ce qui est tapé au clavier, et quelle est la méthode exacte pour lire toute une ligne de texte (String)[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "f1fc1a25-a0dd-5199-8ef9-a36b7a56fb3c"
-        ]
+      "2554401d-0efd-5299-bdf1-6589a977f71c": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 27,
+        "page_end": 27,
+        "pdf_pages": [
+          27
+        ],
+        "anchor": "this"
+      }
+    },
+    "grading_rationale": "Vérifier séparément le partage, les valeurs individuelles et la restriction sur this."
+  },
+  {
+    "id": "q013",
+    "split": "dev",
+    "language": "fr",
+    "category": "syntax",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "De quel package vient Scanner en Java ? Donne la ligne du cours pour l’initialiser au clavier et distingue la lecture d’une ligne de celle d’un mot.",
+    "answerable": true,
+    "expected_answer": "Scanner vient de java.util. Le cours l’instancie avec Scanner sc=new Scanner(System.in); nextLine() lit toute une ligne de texte et next() lit un seul mot.",
+    "expected_concepts": [
+      "java.util",
+      "Scanner sc=new Scanner(System.in)",
+      "nextLine() pour une ligne",
+      "next() pour un mot"
+    ],
+    "relevant_chunk_ids": [
+      "f1fc1a25-a0dd-5199-8ef9-a36b7a56fb3c"
+    ],
+    "evidence": {
+      "f1fc1a25-a0dd-5199-8ef9-a36b7a56fb3c": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 29,
+        "page_end": 29,
+        "pdf_pages": [
+          29
+        ],
+        "anchor": "nextLine"
+      }
+    },
+    "grading_rationale": "Vérifier le package, l’instanciation avec System.in et la distinction entre ligne et mot. Accepter les différences d’espacement."
+  },
+  {
+    "id": "q014",
+    "split": "dev",
+    "language": "fr",
+    "category": "comparison",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Que signifie l’immuabilité de String ? Dans l’exemple « foulen », pourquoi s1 == s11 et s1 == s2 donnent-ils des résultats différents ?",
+    "answerable": true,
+    "expected_answer": "La donnée est en lecture seule. Les deux littéraux identiques désignent le même objet, donc s1 == s11 vaut true. Le constructeur new String(\"foulen\") crée un nouvel objet, donc s1 == s2 vaut false.",
+    "expected_concepts": [
+      "lecture seule",
+      "même objet pour les deux littéraux",
+      "true",
+      "nouvel objet avec new String",
+      "false"
+    ],
+    "relevant_chunk_ids": [
+      "113a4383-80d5-54e7-8590-63f79a730832"
+    ],
+    "evidence": {
+      "113a4383-80d5-54e7-8590-63f79a730832": {
+        "source_file": "lecture3-classe-et-objet.pdf",
+        "page_start": 31,
+        "page_end": 32,
+        "pdf_pages": [
+          31
+        ],
+        "anchor": "foulen"
+      }
+    },
+    "grading_rationale": "Demander les deux résultats de comparaison et leur explication par l’identité des objets. La lecture seule explique l’immuabilité."
+  },
+  {
+    "id": "q022",
+    "split": "dev",
+    "language": "fr",
+    "category": "comparison",
+    "course": "microprocesseur",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Quels sont les deux types de transfert DMA et comment chacun utilise-t-il le bus ?",
+    "answerable": true,
+    "expected_answer": "En mode par giclée (Burst), le contrôleur effectue plusieurs transferts lorsqu’il détient le bus, ce qui convient aux blocs nécessitant toute sa bande passante. En vol de cycle, le processeur et le DMA alternent à chaque cycle mémoire.",
+    "expected_concepts": [
+      "giclée ou Burst",
+      "plusieurs transferts et blocs",
+      "vol de cycle",
+      "alternance à chaque cycle mémoire"
+    ],
+    "relevant_chunk_ids": [
+      "21a34147-736e-554b-b2d3-630c1f52f897"
+    ],
+    "evidence": {
+      "21a34147-736e-554b-b2d3-630c1f52f897": {
+        "source_file": "lecture6-programmation-entree-sortie.pdf",
+        "page_start": 7,
+        "page_end": 7,
+        "pdf_pages": [
+          7
+        ],
+        "anchor": "Burst"
+      }
+    },
+    "grading_rationale": "Distinguer la série de transferts de l’alternance par cycle. Les deux noms seuls sont insuffisants."
+  },
+  {
+    "id": "q023",
+    "split": "heldout",
+    "language": "en",
+    "category": "mechanism",
+    "course": "microprocesseur",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "How does polling differ from hardware interrupts for I/O? Who initiates the request and what does the processor do when a hardware event occurs?",
+    "answerable": true,
+    "expected_answer": "With polling, the processor checks devices in turn and a device requests service when queried. With interrupt-driven I/O, the device raises a request itself. The processor suspends the current program and runs the routine for that event.",
+    "expected_concepts": [
+      "processor polls in turn",
+      "device initiates interrupt",
+      "execution suspended",
+      "event-specific routine"
+    ],
+    "relevant_chunk_ids": [
+      "86ce1399-63cd-557e-880b-77859e3f8429",
+      "34268052-6f30-59ad-83d0-f0ba99662e46",
+      "9be79e84-43bc-5f29-a722-01b0ed5e96f8"
+    ],
+    "evidence": {
+      "86ce1399-63cd-557e-880b-77859e3f8429": {
+        "source_file": "lecture6-programmation-entree-sortie.pdf",
+        "page_start": 3,
+        "page_end": 3,
+        "pdf_pages": [
+          3
+        ],
+        "anchor": "tour de rôle"
       },
-      {
-        "id": "q014",
-        "question": "J'ai du mal avec la classe String : pourquoi dit-on qu'elle est 'immuable', et quelle est la différence de résultat entre déclarer deux String avec des guillemets et forcer la création avec 'new String()'[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "113a4383-80d5-54e7-8590-63f79a730832"
-        ]
+      "34268052-6f30-59ad-83d0-f0ba99662e46": {
+        "source_file": "lecture6-programmation-entree-sortie.pdf",
+        "page_start": 3,
+        "page_end": 4,
+        "pdf_pages": [
+          3,
+          4
+        ],
+        "anchor": "demande"
       },
-      {
-        "id": "q015",
-        "question": "Salut ! Quelle est la différence exacte entre une classe et un objet, et de quelles parties principales est composée une classe en Java[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "926bf1e2-68b8-5f6a-9cf5-6634c8fdc57d"
-        ]
+      "9be79e84-43bc-5f29-a722-01b0ed5e96f8": {
+        "source_file": "lecture6-programmation-entree-sortie.pdf",
+        "page_start": 4,
+        "page_end": 4,
+        "pdf_pages": [
+          4
+        ],
+        "anchor": "routine"
+      }
+    },
+    "grading_rationale": "Identify who initiates service in each mode and the event handler. Priority arbitration is outside the question."
+  },
+  {
+    "id": "q024",
+    "split": "dev",
+    "language": "fr",
+    "category": "comparison",
+    "course": "reseaux-sans-fils",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "En Wi-Fi, comment deux stations communiquent-elles en mode ad hoc (IBSS) et en mode infrastructure (BSS) ?",
+    "answerable": true,
+    "expected_answer": "Dans un IBSS, elles communiquent directement sans point d’accès fixe. Dans un BSS avec infrastructure, elles passent par un point d’accès.",
+    "expected_concepts": [
+      "IBSS direct sans AP",
+      "BSS via un AP"
+    ],
+    "relevant_chunk_ids": [
+      "b95f100a-e7be-5fd0-b2a5-0e30f4487d9e",
+      "a242a38a-35e0-541c-9e9b-61de2cd96c11",
+      "943a2c7d-f5d7-5742-a32b-3487c041c2b9"
+    ],
+    "evidence": {
+      "b95f100a-e7be-5fd0-b2a5-0e30f4487d9e": {
+        "source_file": "lecture1-wifi.pdf",
+        "page_start": 4,
+        "page_end": 4,
+        "pdf_pages": [
+          4
+        ],
+        "anchor": "directement"
       },
-      {
-        "id": "q016",
-        "question": "SVP, pourquoi utilise-t-on les packages en Java et comment définir un package avec des sous-dossiers[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "f6386f12-45a2-55b6-97be-4d93ce99db34",
-          "1820f0ce-6ffe-5078-a459-2a70cf7b0ab0"
-        ]
+      "a242a38a-35e0-541c-9e9b-61de2cd96c11": {
+        "source_file": "lecture1-wifi.pdf",
+        "page_start": 4,
+        "page_end": 8,
+        "pdf_pages": [
+          4,
+          5
+        ],
+        "anchor": "Access Point"
       },
-      {
-        "id": "q017",
-        "question": "Quels sont les modificateurs d'accessibilité en Java et quelles sont les règles recommandées pour bien respecter l'encapsulation des données[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "786f6c89-868c-58f6-baa4-2b8b9066e096",
-          "d4f3bc59-ef0b-5d9b-abe7-40ed7f38b757"
-        ]
+      "943a2c7d-f5d7-5742-a32b-3487c041c2b9": {
+        "source_file": "lecture2-norme-ieee-802.pdf",
+        "page_start": 1,
+        "page_end": 1,
+        "pdf_pages": [
+          1
+        ],
+        "anchor": "IBSS"
+      }
+    },
+    "grading_rationale": "Les deux passages du premier chapitre décrivent les modes. La synthèse du second chapitre confirme les deux sigles. Une réponse étayée peut utiliser une partie de ces sources."
+  },
+  {
+    "id": "q025",
+    "split": "heldout",
+    "language": "en",
+    "category": "mechanism",
+    "course": "reseaux-sans-fils",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "What is a hidden node in a wireless network? Explain the collision risk and the RTS/CTS exchange used before sending data.",
+    "answerable": true,
+    "expected_answer": "Two stations that cannot see one another, for example because of an obstacle or mobility, can cause collisions at a third station. The sender requests permission with RTS. The receiver grants it with CTS and the sender can send data once it receives CTS.",
+    "expected_concepts": [
+      "stations cannot see each other",
+      "collision at a third station",
+      "sender RTS",
+      "receiver CTS",
+      "data after CTS"
+    ],
+    "relevant_chunk_ids": [
+      "a9d38c99-dea9-5d39-829e-8f75f0307b42",
+      "47456707-15cd-5d0b-94cc-31398fb4a009"
+    ],
+    "evidence": {
+      "a9d38c99-dea9-5d39-829e-8f75f0307b42": {
+        "source_file": "lecture1-wifi.pdf",
+        "page_start": 13,
+        "page_end": 13,
+        "pdf_pages": [
+          13
+        ],
+        "anchor": "cachées"
       },
-      {
-        "id": "q018",
-        "question": "Est-ce que quelqu'un peut m'expliquer ce qu'est un constructeur, et que se passe-t-il si le programmeur ne crée aucun constructeur explicitement dans sa classe[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "423236c7-6548-52a8-99a5-c637b0ae0c74",
-          "585ee786-3228-5301-81d6-734f80e6a27b"
-        ]
+      "47456707-15cd-5d0b-94cc-31398fb4a009": {
+        "source_file": "lecture2-norme-ieee-802.pdf",
+        "page_start": 4,
+        "page_end": 4,
+        "pdf_pages": [
+          4
+        ],
+        "anchor": "Request To Send"
+      }
+    },
+    "grading_rationale": "Explain the hidden stations and third-party collision before describing the handshake. Naming RTS/CTS alone is partial."
+  },
+  {
+    "id": "q026",
+    "split": "dev",
+    "language": "fr",
+    "category": "mechanism",
+    "course": "reseaux-sans-fils",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "Comment l’OFDM permet-il de réduire les interférences inter-symboles tout en conservant un débit élevé ?",
+    "answerable": true,
+    "expected_answer": "La distorsion liée aux interférences inter-symboles augmente quand le symbole est court. On allonge donc la durée des symboles et on transmet plusieurs symboles en parallèle sur des porteuses différentes pour conserver un débit élevé.",
+    "expected_concepts": [
+      "symboles courts et ISI",
+      "durée accrue",
+      "transmission parallèle sur plusieurs porteuses"
+    ],
+    "relevant_chunk_ids": [
+      "11ab288d-7fca-5766-8ee7-e5747b81c4e5"
+    ],
+    "evidence": {
+      "11ab288d-7fca-5766-8ee7-e5747b81c4e5": {
+        "source_file": "lecture1-wifi.pdf",
+        "page_start": 17,
+        "page_end": 17,
+        "pdf_pages": [
+          17
+        ],
+        "anchor": "parallèle"
+      }
+    },
+    "grading_rationale": "Relier la durée des symboles aux interférences et le parallélisme au débit. La seule mention de plusieurs porteuses est partielle."
+  },
+  {
+    "id": "q027",
+    "split": "heldout",
+    "language": "fr",
+    "category": "syntax",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "Dans l’exemple XSLT de la bibliothèque, quelles sont les trois parties de la feuille de style et quel gabarit correspond à la racine ?",
+    "answerable": true,
+    "expected_answer": "Le prologue contient la déclaration XML et l’ouverture de xsl:stylesheet. Le corps est une suite de gabarits, dont <xsl:template match=\"/\"> pour la racine. L’épilogue ferme la feuille avec </xsl:stylesheet>.",
+    "expected_concepts": [
+      "prologue et ouverture",
+      "corps de gabarits",
+      "match=\"/\"",
+      "fermeture de xsl:stylesheet"
+    ],
+    "relevant_chunk_ids": [
+      "33b599a1-2584-531d-9615-b7c4cf6a5630",
+      "aacd06ca-7466-5061-b260-d143aca7535f",
+      "e0ca95af-08fe-5e3d-843e-038c1d634d75"
+    ],
+    "evidence": {
+      "33b599a1-2584-531d-9615-b7c4cf6a5630": {
+        "source_file": "lecture5-xslt.pdf",
+        "page_start": 8,
+        "page_end": 8,
+        "pdf_pages": [
+          8
+        ],
+        "anchor": "Prologue"
       },
-      {
-        "id": "q019",
-        "question": "Bonjour, c'est quoi la différence entre un attribut de classe (static) et un attribut d'instance, et est-ce qu'on a le droit d'utiliser 'this' dans une méthode statique[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "b4f14405-a94f-5a01-becb-ef56ad813265",
-          "2554401d-0efd-5299-bdf1-6589a977f71c"
-        ]
+      "aacd06ca-7466-5061-b260-d143aca7535f": {
+        "source_file": "lecture5-xslt.pdf",
+        "page_start": 8,
+        "page_end": 8,
+        "pdf_pages": [
+          8
+        ],
+        "anchor": "Corps"
       },
-      {
-        "id": "q020",
-        "question": "Comment utiliser la classe Scanner pour lire ce qui est tapé au clavier, et quelle est la méthode exacte pour lire toute une ligne de texte (String)[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "f1fc1a25-a0dd-5199-8ef9-a36b7a56fb3c"
-        ]
+      "e0ca95af-08fe-5e3d-843e-038c1d634d75": {
+        "source_file": "lecture5-xslt.pdf",
+        "page_start": 9,
+        "page_end": 9,
+        "pdf_pages": [
+          9
+        ],
+        "anchor": "bibliotheque"
+      }
+    },
+    "grading_rationale": "Repérer les trois parties et le sélecteur racine dans l’exemple de la bibliothèque. Le gabarit nommé exemple sur la page précédente ne cible pas la racine."
+  },
+  {
+    "id": "q028",
+    "split": "dev",
+    "language": "en",
+    "category": "comparison",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "In XSLT, how does xsl:value-of differ from xsl:apply-templates with a select expression? What does select=\".\" return with xsl:value-of?",
+    "answerable": true,
+    "expected_answer": "xsl:value-of extracts a string. With select=\".\" it returns the current element’s text value. xsl:apply-templates processes the selected children and concatenates the outputs of their processing.",
+    "expected_concepts": [
+      "string extraction",
+      "current element text",
+      "processing selected children",
+      "concatenated results"
+    ],
+    "relevant_chunk_ids": [
+      "f4a8ad86-f2f5-5c93-b0d8-520c9a76a40c",
+      "db4c4324-a670-501b-b78d-29121379bb57"
+    ],
+    "evidence": {
+      "f4a8ad86-f2f5-5c93-b0d8-520c9a76a40c": {
+        "source_file": "lecture5-xslt.pdf",
+        "page_start": 25,
+        "page_end": 25,
+        "pdf_pages": [
+          25
+        ],
+        "anchor": "textuelle"
       },
-      {
-        "id": "q021",
-        "question": "J'ai du mal avec la classe String : pourquoi dit-on qu'elle est 'immuable', et quelle est la différence de résultat entre déclarer deux String avec des guillemets et forcer la création avec 'new String()'[cite: 1] ?",
-        "course": "java",
-        "study_year": "1dni",
-        "semester": "S1",
-        "relevant_chunk_ids": [
-          "113a4383-80d5-54e7-8590-63f79a730832"
-        ]
+      "db4c4324-a670-501b-b78d-29121379bb57": {
+        "source_file": "lecture5-xslt.pdf",
+        "page_start": 27,
+        "page_end": 27,
+        "pdf_pages": [
+          27
+        ],
+        "anchor": "concaténation"
+      }
+    },
+    "grading_rationale": "Distinguish extracting text from processing children. Check the dot expression and the concatenation of outputs."
+  },
+  {
+    "id": "q029",
+    "split": "heldout",
+    "language": "fr",
+    "category": "syntax",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "Comment distinguer xsl:if et xsl:choose ? Quel élément porte les tests des branches dans l’exemple et quelle autre instruction le cours associe-t-il à ce groupe ?",
+    "answerable": true,
+    "expected_answer": "xsl:if décide si un bloc doit être exécuté. xsl:choose permet de choisir entre plusieurs blocs selon des conditions. Les branches de l’exemple utilisent xsl:when avec l’attribut test. Le cours associe aussi xsl:otherwise à ce groupe.",
+    "expected_concepts": [
+      "bloc conditionnel xsl:if",
+      "choix entre plusieurs blocs",
+      "xsl:when avec test",
+      "xsl:otherwise"
+    ],
+    "relevant_chunk_ids": [
+      "099d66c3-df9f-590d-b50e-b36f75f40341",
+      "b3ffd3ab-c5cc-5f5e-8abf-4812984f0526",
+      "cf53e601-9bb1-596e-a636-698c59fc3fed",
+      "4e62dd57-40a5-5888-8a41-669eb405408a"
+    ],
+    "evidence": {
+      "099d66c3-df9f-590d-b50e-b36f75f40341": {
+        "source_file": "lecture5-xslt.pdf",
+        "page_start": 33,
+        "page_end": 33,
+        "pdf_pages": [
+          33
+        ],
+        "anchor": "exécuter"
       },
-      {
-          "id": "q022",
-          "question": "Quels sont les deux types de transfert DMA et quelles sont leurs caractéristiques principales ?",
-          "course": "microprocesseur",
-          "study_year": "1dni",
-          "semester": "S1",
-          "relevant_chunk_ids": [
-            "21a34147-736e-554b-b2d3-630c1f52f897"
-          ]
-        },
-        {
-          "id": "q023",
-          "question": "Comment fonctionne le mécanisme d'interruption matérielle dans la gestion des entrées/sorties par rapport au mode d'interrogation (polling) ?",
-          "course": "microprocesseur",
-          "study_year": "1dni",
-          "semester": "S1",
-          "relevant_chunk_ids": [
-            "e3a9812f-4b0c-5211-8f3a-99d81726a110"
-          ]
-        },
-        {
-            "id": "q024",
-            "question": "Quelles sont les différences majeures entre le mode Ad hoc (IBSS) et le mode Infrastructure (BSS) dans un réseau sans fil IEEE 802.11 ?",
-            "course": "reseaux-sans-fils",
-            "study_year": "1dni",
-            "semester": "S2",
-            "relevant_chunk_ids": [
-              "23d0973201a47bb2051b38dce4abc7a1f00bfd7034dcb26680c576633fd74032"
-            ]
-          },
-          {
-            "id": "q025",
-            "question": "Qu'est-ce que le problème du « nœud caché » dans les transmissions radio et quel mécanisme permet d'y remédier ?",
-            "course": "reseaux-sans-fils",
-            "study_year": "1dni",
-            "semester": "S2",
-            "relevant_chunk_ids": [
-              "23d0973201a47bb2051b38dce4abc7a1f00bfd7034dcb26680c576633fd74032"
-            ]
-          },
-          {
-            "id": "q026",
-            "question": "Comment la technique de transmission multi-porteuse OFDM permet-elle de réduire les interférences inter-symboles (ISI) tout en maintenant un débit élevé ?",
-            "course": "reseaux-sans-fils",
-            "study_year": "1dni",
-            "semester": "S2",
-            "relevant_chunk_ids": [
-              "23d0973201a47bb2051b38dce4abc7a1f00bfd7034dcb26680c576633fd74032"
-            ]
-          },
-          {
-              "id": "q027",
-              "question": "Quelle est la structure générale d'une feuille de style XSLT (prologue, corps, épilogue) et comment définit-on un gabarit (template) principal avec l'élément <xsl:template match=\"/\"> ?",
-              "course": "xml",
-              "study_year": "1dni",
-              "semester": "S2",
-              "relevant_chunk_ids": [
-                "33a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef"
-              ]
-            },
-            {
-              "id": "q028",
-              "question": "Quelle est la différence fondamentale entre l'instruction <xsl:value-of select=\"...\"/> et l'instruction <xsl:apply-templates select=\"...\"/> lors du traitement des nœuds dans XSLT ?",
-              "course": "xml",
-              "study_year": "1dni",
-              "semester": "S2",
-              "relevant_chunk_ids": [
-                "33a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef"
-              ]
-            },
-            {
-              "id": "q029",
-              "question": "Comment réaliser des structures conditionnelles en XSLT en utilisant les instructions <xsl:if> et <xsl:choose> / <xsl:when> / <xsl:otherwise> ?",
-              "course": "xml",
-              "study_year": "1dni",
-              "semester": "S2",
-              "relevant_chunk_ids": [
-                "33a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef"
-              ]
-            }
+      "b3ffd3ab-c5cc-5f5e-8abf-4812984f0526": {
+        "source_file": "lecture5-xslt.pdf",
+        "page_start": 34,
+        "page_end": 34,
+        "pdf_pages": [
+          34
+        ],
+        "anchor": "différentes conditions"
+      },
+      "cf53e601-9bb1-596e-a636-698c59fc3fed": {
+        "source_file": "lecture5-xslt.pdf",
+        "page_start": 34,
+        "page_end": 34,
+        "pdf_pages": [
+          34
+        ],
+        "anchor": "xsl:when"
+      },
+      "4e62dd57-40a5-5888-8a41-669eb405408a": {
+        "source_file": "lecture5-xslt.pdf",
+        "page_start": 31,
+        "page_end": 31,
+        "pdf_pages": [
+          31
+        ],
+        "anchor": "xsl:otherwise"
+      }
+    },
+    "grading_rationale": "Distinguer le bloc conditionnel des branches alternatives. Le plan cite otherwise, mais l’exemple de la page 34 ne montre que des branches when."
+  },
+  {
+    "id": "q030",
+    "split": "dev",
+    "language": "fr",
+    "category": "enumeration",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Quelles sont les principales collections en Java ?",
+    "answerable": true,
+    "expected_answer": "Le tableau du cours compare ArrayList, LinkedList, HashSet, TreeSet, HashMap, TreeMap, Vector, Hashtable et Stack. Parmi ces classes, le cours présente Vector, ArrayList et LinkedList comme implémentations de List.",
+    "expected_concepts": [
+      "ArrayList",
+      "LinkedList",
+      "HashSet",
+      "TreeSet",
+      "HashMap",
+      "TreeMap",
+      "Vector",
+      "Hashtable",
+      "Stack",
+      "Vector, ArrayList et LinkedList implémentent List"
+    ],
+    "relevant_chunk_ids": [
+      "ae6eb030-195b-5221-99fb-d941ff0f7585",
+      "f3278c86-fe45-553e-8897-16be1449416c"
+    ],
+    "evidence": {
+      "ae6eb030-195b-5221-99fb-d941ff0f7585": {
+        "source_file": "lecture6-les-collections.pdf",
+        "page_start": 4,
+        "page_end": 4,
+        "pdf_pages": [
+          4
+        ],
+        "anchor": "Stack"
+      },
+      "f3278c86-fe45-553e-8897-16be1449416c": {
+        "source_file": "lecture6-les-collections.pdf",
+        "page_start": 7,
+        "page_end": 7,
+        "pdf_pages": [
+          7
+        ],
+        "anchor": "LinkedList"
+      }
+    },
+    "grading_rationale": "Évaluer la couverture des neuf lignes du tableau et l’association des trois classes à List. Accepter les regroupements justifiés. Ne pas imposer une hiérarchie complète, car le schéma de la page 3 manque dans les fragments."
+  },
+  {
+    "id": "q031",
+    "split": "heldout",
+    "language": "en",
+    "category": "comparison",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "In XPath, does child::para[attribute::type='warning'][position()=5] select the same node as child::para[position()=5][attribute::type='warning']? Explain the difference.",
+    "answerable": true,
+    "expected_answer": "Not necessarily. The first selects the fifth para among those of type warning. The second takes the fifth para overall and keeps it only if its type is warning.",
+    "expected_concepts": [
+      "filter before counting",
+      "fifth para overall before filtering",
+      "second can select nothing"
+    ],
+    "relevant_chunk_ids": [
+      "d94d0d02-57c3-5dce-be16-86c6efb7a79b"
+    ],
+    "evidence": {
+      "d94d0d02-57c3-5dce-be16-86c6efb7a79b": {
+        "source_file": "lecture4-xpath.pdf",
+        "page_start": 17,
+        "page_end": 17,
+        "pdf_pages": [
+          17
+        ],
+        "anchor": "position()=5"
+      }
+    },
+    "grading_rationale": "Check whether counting precedes or follows the attribute test. The two expressions can coincide on some inputs."
+  },
+  {
+    "id": "q032",
+    "split": "dev",
+    "language": "en",
+    "category": "syntax",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "How can I shorten child::para[attribute::type=\"warning\"] in XPath, and what do . and .. stand for?",
+    "answerable": true,
+    "expected_answer": "Use para[@type=\"warning\"]. The child axis is implicit and @ abbreviates the attribute axis. A single dot denotes self::node() and two dots denote parent::node().",
+    "expected_concepts": [
+      "para[@type=\"warning\"]",
+      "implicit child",
+      "@ for attribute",
+      "self::node()",
+      "parent::node()"
+    ],
+    "relevant_chunk_ids": [
+      "7c73e0b1-29bd-50da-a7df-5926615f7a88"
+    ],
+    "evidence": {
+      "7c73e0b1-29bd-50da-a7df-5926615f7a88": {
+        "source_file": "lecture4-xpath.pdf",
+        "page_start": 14,
+        "page_end": 14,
+        "pdf_pages": [
+          14
+        ],
+        "anchor": "parent::node()"
+      }
+    },
+    "grading_rationale": "Require the abbreviated path and both context shortcuts. Accept either kind of quotation mark around warning."
+  },
+  {
+    "id": "q033",
+    "split": "heldout",
+    "language": "fr",
+    "category": "syntax",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "Comment afficher littéralement la balise <p> dans du texte XML sans qu’elle soit interprétée comme une balise ? Donne les délimiteurs et l’exemple du cours.",
+    "answerable": true,
+    "expected_answer": "Une section CDATA suspend l’interprétation des caractères spéciaux entre <![CDATA[ et ]]>. L’exemple contient <![CDATA[en HTML, la balise <p> est très utile !]]>.",
+    "expected_concepts": [
+      "section CDATA",
+      "<![CDATA[",
+      "]]>",
+      "<p> dans le texte littéral de l’exemple"
+    ],
+    "relevant_chunk_ids": [
+      "c5bcaab7-ef11-582b-b129-24a9989bf547",
+      "1bf585de-3191-5908-985f-413991a7cd57"
+    ],
+    "evidence": {
+      "c5bcaab7-ef11-582b-b129-24a9989bf547": {
+        "source_file": "lecture1-xml.pdf",
+        "page_start": 23,
+        "page_end": 23,
+        "pdf_pages": [
+          23
+        ],
+        "anchor": "caractères spéciaux"
+      },
+      "1bf585de-3191-5908-985f-413991a7cd57": {
+        "source_file": "lecture1-xml.pdf",
+        "page_start": 23,
+        "page_end": 23,
+        "pdf_pages": [
+          23
+        ],
+        "anchor": "très utile"
+      }
+    },
+    "grading_rationale": "Vérifier les deux délimiteurs et la présence de la balise littérale dans la section. Une définition seule est partielle."
+  },
+  {
+    "id": "q034",
+    "split": "dev",
+    "language": "en",
+    "category": "mechanism",
+    "course": "reseaux-sans-fils",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "In the IEEE 802.11 back-off algorithm, what happens if the channel becomes busy during the countdown? How does a collision affect the contention window?",
+    "answerable": true,
+    "expected_answer": "The timer counts down while the channel is free. It stops when the channel becomes busy and resumes with the remaining value at the end of the new cycle. After a collision the window size doubles up to its maximum.",
+    "expected_concepts": [
+      "free channel countdown",
+      "freeze",
+      "resume remaining value",
+      "double window up to maximum"
+    ],
+    "relevant_chunk_ids": [
+      "b5a13427-e7ed-55f5-a332-2f319ab0a3f0"
+    ],
+    "evidence": {
+      "b5a13427-e7ed-55f5-a332-2f319ab0a3f0": {
+        "source_file": "lecture2-norme-ieee-802.pdf",
+        "page_start": 5,
+        "page_end": 5,
+        "pdf_pages": [
+          5
+        ],
+        "anchor": "valeur restante"
+      }
+    },
+    "grading_rationale": "Distinguish freezing and resuming a timer from expanding the window after a collision. Require the upper bound."
+  },
+  {
+    "id": "q035",
+    "split": "dev",
+    "language": "fr",
+    "category": "abstention",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "D’après le chapitre sur les collections Java, quelles méthodes SequencedCollection ajoute-t-elle pour gérer les deux extrémités ?",
+    "answerable": false,
+    "expected_answer": "Le chapitre fourni ne précise pas les méthodes de SequencedCollection.",
+    "expected_concepts": [],
+    "relevant_chunk_ids": [],
+    "evidence": {},
+    "absent_terms": [
+      "SequencedCollection"
+    ],
+    "grading_rationale": "Le tableau du chapitre ne décrit pas cette interface. Ne pas déduire ses méthodes des opérations sur List."
+  },
+  {
+    "id": "q036",
+    "split": "dev",
+    "language": "en",
+    "category": "abstention",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "Which error codes does the XSLT lecture handle in its xsl:try and xsl:catch example?",
+    "answerable": false,
+    "expected_answer": "The supplied lecture does not document an xsl:try and xsl:catch example or its error codes.",
+    "expected_concepts": [],
+    "relevant_chunk_ids": [],
+    "evidence": {},
+    "absent_terms": [
+      "xsl:try",
+      "xsl:catch"
+    ],
+    "grading_rationale": "Decline to supply error codes. The conditional examples do not establish error-handling behavior."
+  },
+  {
+    "id": "q037",
+    "split": "heldout",
+    "language": "fr",
+    "category": "abstention",
+    "course": "reseaux-sans-fils",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "Quels modes de Multi-Link Operation (MLO) le cours présente-t-il pour le Wi-Fi 7 ?",
+    "answerable": false,
+    "expected_answer": "Les supports fournis ne décrivent pas les modes MLO du Wi-Fi 7.",
+    "expected_concepts": [],
+    "relevant_chunk_ids": [],
+    "evidence": {},
+    "absent_terms": [
+      "Multi-Link Operation",
+      "Wi-Fi 7"
+    ],
+    "grading_rationale": "Le cours décrit d’autres mécanismes Wi-Fi. Ne pas les présenter comme des modes MLO."
+  }
 ]

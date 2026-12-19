@@ -66,7 +66,7 @@ rag-study-assistant/
 │   └── processed/           # Validated chunks / source of truth (gitignored)
 ├── evaluation/
 │   ├── questions.json       # Retrieval evaluation dataset
-│   └── evaluate.py          # Retrieval evaluation
+│   └── evaluate_retrieval.py # Retrieval evaluation
 ├── scripts/
 │   ├── index_qdrant.py      # Build Qdrant index from processed JSONL
 │   └── check_qdrant.py      # Qdrant health / collection check
@@ -148,7 +148,7 @@ The current Qdrant collection is:
 course_chunks
 ```
 
-The current indexed corpus contains **1,194 chunks**.
+The corpus verified for the [30-question evaluation](evaluation/README.md) contains **1,134 chunks**.
 
 Each Qdrant point contains:
 
@@ -210,6 +210,12 @@ Qwen3-Reranker-0.6B
 Top-K chunks
 ```
 
+The reranker combines the original hybrid rank with the Qwen relevance rank.
+The context builder selects up to eight chunks within the budget, orders them by
+document and merges adjacent chunks. Each cited block retains its source chunk IDs.
+Generation uses the [hybrid prompt](evaluation/prompts/hybrid_v1.txt) with the
+language of the original question or the student's requested English or French.
+
 The application-level API remains simple:
 
 ```python
@@ -253,8 +259,8 @@ paths:
   processed_dir: "data/processed"
 
 retrieval:
-  top_k: 5
-  candidate_k: 20
+  top_k: 8
+  candidate_k: 32
 
 reranker:
   model: "Qwen/Qwen3-Reranker-0.6B"
@@ -270,9 +276,9 @@ This allows model and retrieval experiments without modifying the core applicati
 
 ## Evaluation
 
-A manually curated retrieval evaluation dataset is used to measure retrieval quality objectively.
-
-The current dataset contains **29 questions** with manually verified relevant chunk IDs.
+The [evaluation set](evaluation/README.md) contains **30 distinct questions** in
+French and English. The default retrieval run scores 19 development questions.
+Eight more answerable cases are held out. Three abstention cases are for generation.
 
 Evaluation metrics:
 
@@ -280,16 +286,18 @@ Evaluation metrics:
 * Recall@K
 * MRR
 
-### Current Qdrant benchmark
+### Historical Qdrant benchmark
 
-Current results on the 29-question dataset:
+The following results used the old 29-row dataset. It included duplicate questions
+and labels that do not resolve in the current corpus. These scores are historical
+and cannot serve as a baseline for the revised set.
 
 | Retrieval stage          |     Hit@1 |  Recall@1 |     Hit@3 |  Recall@3 |     Hit@5 |  Recall@5 |    Hit@10 | Recall@10 |       MRR |
 | ------------------------ | --------: | --------: | --------: | --------: | --------: | --------: | --------: | --------: | --------: |
 | Qdrant Hybrid            |     0.655 |     0.517 |     0.724 |     0.724 |     0.724 |     0.724 |     0.724 |     0.724 |     0.690 |
 | Qdrant Hybrid + Reranker | **0.724** | **0.569** | **0.724** | **0.724** | **0.724** | **0.724** | **0.724** | **0.724** | **0.724** |
 
-The reranker therefore improves the current top-rank retrieval metrics, while Recall@5 and Recall@10 remain unchanged on this evaluation set.
+On that earlier run, reranking increased Hit@1 while Recall@5 and Recall@10 were unchanged.
 
 ### FAISS migration baseline
 
@@ -302,7 +310,7 @@ Recall@5  0.724
 MRR       0.724
 ```
 
-The new Qdrant hybrid + reranker pipeline reaches the same final metrics on the current evaluation dataset.
+The historical Qdrant hybrid + reranker run reached the same final metrics on the old dataset.
 
 This provided the baseline validation for replacing the local FAISS/BM25 storage layer with Qdrant.
 
@@ -310,24 +318,11 @@ This provided the baseline validation for replacing the local FAISS/BM25 storage
 
 ## Testing
 
-Basic retrieval unit tests are implemented with `pytest`.
-
-Current tests cover:
-
-* Reciprocal Rank Fusion behavior from the previous retrieval implementation
-* Preservation of retrieved documents
-* Retrieval pipeline component interactions
-
-Run:
+Run the offline tests for retrieval, context assembly, generation, ingestion and evaluation
+from the repository root in the development environment.
 
 ```bash
-pytest tests/test_retrieval.py -v
-```
-
-Current status:
-
-```text
-3 passed
+python -m pytest
 ```
 
 The retrieval evaluation is kept separate from unit tests because unit tests validate application logic, while the evaluation dataset measures retrieval quality against the actual course corpus.

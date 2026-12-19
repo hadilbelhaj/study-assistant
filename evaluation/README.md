@@ -1,15 +1,176 @@
-# Evaluation sets (Phase 4)
+# Course evaluation set
 
-One JSONL file per course: `questions_<course>.jsonl`, one line per question:
+[questions.json](questions.json) contains 30 distinct questions in French (23) and English
+(7). The five subjects are Java (9), digital communications (7), XML including XPath
+and XSLT (7), wireless networks (5) and microprocessors (2). Thirteen questions have
+multiple relevant chunks.
 
-```json
-{"question": "...", "expected_source_file": "reseaux_ch3.pdf", "expected_page": 12, "expected_answer_gist": "..."}
+| Split | Retrieval and generation | Abstention only | Total |
+| --- | ---: | ---: | ---: |
+| dev | 19 | 2 | 21 |
+| heldout | 8 | 1 | 9 |
+
+Use development cases for debugging. Reserve the held-out split for a frozen candidate.
+The splits share some lectures but no labeled chunk IDs. This is a question-level split,
+not a test of generalization to unseen documents. Cases from the earlier live experiments
+are in development. The labels are human-readable reference judgments, not exhaustive
+annotations of all possible supporting passages.
+
+## Run from the repository root in PowerShell
+
+### Compare the current and proposed prompts manually
+
+Keep the local Ollama instance with the original `qwen2.5:7b` model running. This
+experiment reads the saved `runs/improved-v1/results.json` under `evaluation` and
+checks the 19 development cases against `questions.json`. It needs no Qdrant,
+Redis, embedding model, reranker, or automated judge.
+
+```powershell
+$env:OLLAMA_HOST = "http://127.0.0.1:11434"
+.\.venv\Scripts\python.exe -m evaluation.compare_prompts --run hybrid-vs-refined
 ```
 
-~20 pairs per course, written from material you already know cold.
-Check two things periodically as you add more PDFs:
-- **recall** — was the right chunk actually retrieved?
-- **faithfulness** — did the generated answer stick to the retrieved source?
+The script makes **38 fresh generations**. Each pair uses identical saved excerpts,
+model digest and decoding options. The current templates come from `generate.py`
+and now use the [hybrid system prompt](prompts/hybrid_v1.txt). Both the hybrid
+and [refined prompt](PROMPT_RESEARCH.md) receive the known question language here.
+Production detects language from the original question.
+Both outputs are raw Ollama answers before application cleanup. The reference,
+grading notes and earlier answers stay out of the messages.
 
-Not needed for Phase 1 — this folder just exists now so the habit
-starts once you're there.
+Run one process at a time. Repeat the command after Ctrl+C to resume. Each answer
+is saved in `evaluation/runs/hybrid-vs-refined/comparison.json`. If the prompts,
+model or saved inputs change, use a new run name such as `--run prompt-comparison-2`.
+
+Open `evaluation/runs/hybrid-vs-refined/comparison.pdf`. Mark A, B, Tie or Neither
+on the first page using PDF annotations. Each pair has a reference answer and a
+link to the shared course excerpts. A and B vary across questions. Use the key
+at the end after recording all choices. Keep these course materials local.
+
+If printing fails, open `comparison.html` or use the command below with a local
+Chrome or Edge installation. This requires only a finished checkpoint. A new
+export gets a numbered filename if the PDF already exists.
+
+```powershell
+.\.venv\Scripts\python.exe -m evaluation.compare_prompts --run hybrid-vs-refined --report-only
+```
+
+### Full answer benchmark
+
+Use the existing Qdrant collection, local Ollama model, and cached embedding and
+reranking models. Redis and the API are unnecessary. Run one process per run name.
+
+```powershell
+$env:QDRANT_URL = "http://127.0.0.1:6333"
+$env:OLLAMA_HOST = "http://127.0.0.1:11434"
+.\.venv\Scripts\python.exe -m evaluation.evaluate_answers
+```
+
+The benchmark runs the 19 answerable development cases. It records standalone dense
+and BM25 searches, the actual fused and reranked candidate lists, and the production
+top-K context. It then releases the cached transformer models, generates 19 answers
+using the application prompt and runs 19 separate structured reviews. The reference
+and expected concepts go to the reviewer only. No history, rewriting, held-out cases
+or separate oracle generations are used. First-call times can include model loading.
+
+The default output directory is `evaluation/runs/baseline/`. It is ignored by Git
+because the reports contain private course excerpts. Keep these artifacts local.
+
+- `results.json` is the checkpoint, including the full candidate payloads, inputs,
+  raw and cleaned responses, model metadata, prompt templates and per-stage metrics.
+  Durations from Ollama use nanoseconds. Fields named seconds use wall-clock seconds.
+- `report.pdf` contains the summary, question index, per-answer assessments,
+  candidate scores, citation mapping and excerpts. A local headless Chrome or Edge
+  prints the escaped HTML using a temporary browser profile.
+- `report.html` is also usable offline if PDF export fails.
+- `checks.json` records per-question checks recomputed from the saved answers and
+  source mappings. The report distinguishes fixed-cutoff recall from prompt recall,
+  including every UUID in a merged block. Reranked scores use the final ranking
+  score when available. The original model score remains in the candidate payload.
+
+Press Ctrl+C once to stop and print partial results. Repeat the original command
+to resume from saved stages or retry failures. Each successful phase of each case
+is saved before continuing. Close the PDF viewer before regenerating the report.
+Use `--report-only` to render saved results without connecting to either service.
+Use `--run baseline-2` for an independent run. Completed runs regenerate their
+reports without inference. A changed configuration or model may require a new name.
+
+The reviewer is the same Ollama model as the generator and can share its mistakes.
+The report preserves its raw scores, including disputed grades. Do not use these
+averages alone to select a prompt. Review flags against the actual answers and
+excerpts. Check unflagged cases too. See [prompt research](PROMPT_RESEARCH.md).
+
+New reviews request one exact answer quote per credited concept. Missing names in
+enumerations, inconsistent grades, mismatched quotes, likely language errors, output
+limits, invalid bracketed IDs and explicit page ranges outside the cited block are
+flagged. An exact quote can still be irrelevant or false. Language detection is a
+hint, especially with code. Historical runs have no quotes and keep their original
+grades. Report-only mode does not rejudge them.
+
+For a fresh run with the new judge use
+`.\.venv\Scripts\python.exe -m evaluation.evaluate_answers --run audited-v1`.
+Resume checks now fingerprint all point IDs via a read-only scan. Edits to unlabeled
+payloads or vectors under unchanged IDs are outside this check.
+
+This answerable-only run can reveal unnecessary refusals but cannot establish
+abstention performance on unanswerable cases.
+
+### Retrieval only
+
+Offline checks use the existing environment. Without local processed files the corpus
+check is skipped. When raw PDFs are present, the test also checks document hashes.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_evaluation_dataset.py
+```
+
+The following live retrieval evaluation needs an existing Qdrant collection and cached
+models. It uses the existing RRF and reranking stages without Redis or Ollama.
+
+```powershell
+$env:HF_HUB_OFFLINE = "1"
+.\.venv\Scripts\python.exe -m evaluation.evaluate_retrieval --split dev
+```
+
+The default is dev. Use `--split heldout` only for final evaluation. The script computes
+Hit and Recall at 1, 3, 5 and 10 and MRR over the returned ten. It excludes abstentions
+from retrieval denominators. Course, year and semester describe provenance. All
+`metadata_filter` values are null so no correct course is supplied to the retriever.
+
+## How to grade
+
+- Use the question verbatim. Never pass reference answers, evidence labels or grading
+  notes into production retrieval or generation.
+- Compare ranked point IDs to `relevant_chunk_ids`. These are binary positive labels.
+  A page match is not a chunk match. Multiple labels can be complementary or corroborating.
+  A supported answer need not cite every label.
+- For generation, score coverage of `expected_concepts` by meaning using the
+  `grading_rationale`. Accept faithful paraphrases. Check factual support and the
+  citation for each claim separately. A supported subset can still be incomplete.
+- For a controlled reference context, look up the labeled UUIDs in the listed order.
+  Use the actual chunk texts. Do not insert the expected answer into the context.
+- For `answerable=false`, expect a clear statement of missing evidence with no invented
+  answer or supporting citation. The reference wording is illustrative. The three
+  negative controls target absent named technologies. Recheck `absent_terms` after
+  corpus changes. Text searches cannot rule out references in unindexed images.
+
+## Provenance and revision
+
+Verified on 2026-12-18 against 30 PDFs and 1,134 unique local chunks. All 46 labeled
+payloads matched the read-only Qdrant collection `course_chunks`. The SHA-256 of the
+sorted chunk UUIDs joined by LF without a trailing LF was
+`d2e4869dad68b9e3dc94acb38a50cef44c8996da3a28a1933a551d43cfd28818`.
+
+Each evidence key is a canonical chunk UUID. The source filename and inclusive
+`page_start` and `page_end` come from its payload. `pdf_pages` identifies specific
+one-based PDF pages supporting the answer, which may differ from printed slide numbers.
+An `anchor` is a short lookup string in the chunk. PDF text and processed text were
+compared manually, including visual checks of the satellite and Java access tables.
+Offline tests check referential integrity, not semantic correctness.
+
+IDs q015–q021 were retired as duplicates of q008–q014. The remaining prompts were
+edited for grounding and clarity, including a TDM-specific q001. q030 keeps the Java
+collections regression query. Its reference uses the implementation table and List
+examples because the page 3 diagram is absent from the processed lecture. q031–q034
+add XPath, XML and back-off cases. q035–q037 test abstention. Do not compare the
+revised evaluation directly to aggregates from the old 29-row file.
