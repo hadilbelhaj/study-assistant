@@ -5,6 +5,9 @@ from functools import lru_cache
 
 from ollama import Client
 
+# Switching context sizes between rewriting and generation reloads the Ollama runner.
+CHAT_CONTEXT_SIZE = 8192
+
 
 @lru_cache(maxsize=1)
 def get_ollama_client() -> Client:

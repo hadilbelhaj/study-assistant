@@ -11,21 +11,22 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Copy package metadata and source code
-COPY pyproject.toml README.md ./
+# Keep the large GPU runtime cached across application and frontend edits.
+ARG TORCH_VARIANT=cu130
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --timeout 120 --retries 5 \
+    --progress-bar off \
+    "torch==2.14.0+${TORCH_VARIANT}" --index-url "https://download.pytorch.org/whl/${TORCH_VARIANT}"
+
+COPY pyproject.toml ./
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python -c "import tomllib; print(*tomllib.load(open('pyproject.toml', 'rb'))['project']['dependencies'], sep='\n')" \
+    | pip install --timeout 120 --retries 5 --progress-bar off -r /dev/stdin
+
+COPY README.md ./
 COPY src/ ./src/
-
-
-# Install CPU-only PyTorch
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --timeout 120 --retries 5 \
-    --progress-bar raw \
-    torch --index-url https://download.pytorch.org/whl/cpu
-
-# Install application dependencies
-RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --timeout 120 --retries 5 \
-    --progress-bar raw .
+    pip install --no-deps . && pip check
 
 # Copy application configuration
 COPY config.yaml ./config.yaml

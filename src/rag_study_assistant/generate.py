@@ -5,7 +5,7 @@ import re
 from rag_study_assistant.config import get_config
 from rag_study_assistant.context import build_context
 from rag_study_assistant.language import answer_language
-from rag_study_assistant.ollama_client import get_ollama_client
+from rag_study_assistant.ollama_client import CHAT_CONTEXT_SIZE, get_ollama_client
 
 NO_ANSWER = "Ce n'est pas dans vos documents fournis."
 
@@ -74,7 +74,12 @@ def generate(query: str, chunks: list[dict], *, original_query: str | None = Non
                 ),
             },
         ],
-        options={"temperature": 0, "num_ctx": 8192, "num_predict": 1024, "repeat_penalty": 1.0},
+        options={
+            "temperature": 0,
+            "num_ctx": CHAT_CONTEXT_SIZE,
+            "num_predict": 1024,
+            "repeat_penalty": 1.0,
+        },
     )
     answer = response["message"]["content"].strip()
 

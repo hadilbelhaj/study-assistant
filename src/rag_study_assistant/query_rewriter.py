@@ -4,7 +4,7 @@ import json
 import logging
 
 from rag_study_assistant.config import get_config
-from rag_study_assistant.ollama_client import get_ollama_client
+from rag_study_assistant.ollama_client import CHAT_CONTEXT_SIZE, get_ollama_client
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +56,7 @@ Return the standalone version of the latest question according to your rules."""
     try:
         response = get_ollama_client().chat(
             model=get_config().generation.model,
+            options={"num_ctx": CHAT_CONTEXT_SIZE},
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": prompt},

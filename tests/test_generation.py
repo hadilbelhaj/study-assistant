@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from rag_study_assistant import generate, language
+from rag_study_assistant import generate, language, query_rewriter
 from rag_study_assistant.api.schemas import SourceResponse
 
 
@@ -42,6 +42,20 @@ def test_hybrid_prompt_preserves_original_language_and_source_ids(monkeypatch):
         "Answer in English. Cover all requested parts and cite the evidence for each."
     )
     assert SourceResponse.model_validate(result["sources"][0]).chunk_ids == ["1", "2"]
+
+
+def test_follow_up_reuses_generation_model_and_context_size(monkeypatch):
+    client = Mock()
+    client.chat.return_value = {"message": {"content": "How does a Java Set work?"}}
+    monkeypatch.setattr(query_rewriter, "get_ollama_client", lambda: client)
+    monkeypatch.setattr(generate, "get_ollama_client", lambda: client)
+    history = [{"role": "user", "content": "Explain Java collections."}]
+    query = query_rewriter.rewrite_query("And Set?", history)
+    generate.generate(query, [{"id": "1", "text": "A Set contains unique elements."}])
+
+    rewrite, answer = client.chat.call_args_list
+    assert rewrite.kwargs["model"] == answer.kwargs["model"]
+    assert rewrite.kwargs["options"]["num_ctx"] == answer.kwargs["options"]["num_ctx"] == 8192
 
 
 def test_no_context_skips_generation(monkeypatch):

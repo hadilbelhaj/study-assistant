@@ -1,46 +1,17 @@
+"use strict";
 
-const chatForm = document.getElementById("chat-form");
-const messageInput = document.getElementById("message-input");
-const sendButton = document.getElementById("send-button");
-const messagesContainer = document.getElementById("messages");
-const welcomeScreen = document.getElementById("welcome-screen");
-const newChatButton = document.getElementById("new-chat-button");
-const connectionStatus = document.getElementById("connection-status");
-const connectionLabel = document.getElementById("connection-label");
-
+const $ = selector => document.querySelector(selector);
+const workspace = $(".workspace");
+const chat = $("#chat-container");
+const messages = $("#messages");
+const welcome = $("#welcome");
+const input = $("#message-input");
+const form = $("#chat-form");
+const regenerate = $(".regenerate");
+const mobile = matchMedia("(max-width: 800px)");
 let conversationId = null;
 let isSending = false;
-
-
-// --------------------------------------------------
-// Connection status
-// --------------------------------------------------
-
-async function checkConnection() {
-    try {
-        const response = await fetch("/health/ready");
-
-        if (!response.ok) {
-            throw new Error("Assistant is not ready");
-        }
-
-        connectionStatus.classList.remove("offline");
-        connectionLabel.textContent = "Assistant online";
-    } catch {
-        connectionStatus.classList.add("offline");
-        connectionLabel.textContent = "Assistant unavailable";
-    }
-}
-
-
-// --------------------------------------------------
-// Message rendering
-// --------------------------------------------------
-
-function scrollToBottom() {
-    const chatContainer = document.getElementById("chat-container");
-    chatContainer.scrollTop = chatContainer.scrollHeight;
-}
+let lastQuestion = "";
 
 function createElement(tag, className, text = "") {
     const element = document.createElement(tag);
@@ -115,183 +86,260 @@ function renderSources(sources) {
     return details;
 }
 
-function appendMessage(role, content, sources = [], state = "") {
-    const message = document.createElement("article");
-    message.className = `message ${role} ${state}`.trim();
+let noticeTimer;
+function notify(text) {
+    const note = $(".notice");
+    note.textContent = text;
+    note.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { note.hidden = true; }, 2800);
+}
 
-    const avatar = createElement(
-        "div",
-        "avatar",
-        role === "user" ? "YOU" : "AI"
-    );
-
-    const messageContent = document.createElement("div");
-    messageContent.className = "message-content";
-
-    const bubble = createElement("div", "message-bubble", content);
-    messageContent.appendChild(bubble);
-
-    if (role === "assistant" && sources.length > 0) {
-        const sourceElement = renderSources(sources);
-
-        if (sourceElement) {
-            messageContent.appendChild(sourceElement);
-        }
+async function copy(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        notify("Copied");
+    } catch {
+        notify("Clipboard unavailable. Select the text to copy it.");
     }
-
-    message.appendChild(avatar);
-    message.appendChild(messageContent);
-
-    messagesContainer.appendChild(message);
-    scrollToBottom();
-
-    return message;
 }
 
-
-// --------------------------------------------------
-// Loading state
-// --------------------------------------------------
-
-function setLoading(loading) {
-    isSending = loading;
-    messageInput.disabled = loading;
-    sendButton.disabled = loading;
-    sendButton.textContent = loading ? "…" : "↑";
-}
-
-
-// --------------------------------------------------
-// Send a question
-// --------------------------------------------------
-
-chatForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const message = messageInput.value.trim();
-
-    if (!message || isSending) {
+const actionTemplate = $("#answer-actions").content;
+messages.addEventListener("click", event => {
+    const button = event.target.closest(".actions button");
+    if (!button) return;
+    const actions = button.parentElement;
+    if (button.classList.contains("copy-answer")) {
+        copy(actions.closest(".turn").querySelector(".answer-text").textContent);
         return;
     }
+    const pressed = button.getAttribute("aria-pressed") !== "true";
+    actions.querySelectorAll("[aria-pressed]").forEach(el => {
+        el.setAttribute("aria-pressed", String(el === button && pressed));
+    });
+});
 
-    welcomeScreen.hidden = true;
+function resizeInput() {
+    input.style.height = "auto";
+    input.style.height = input.scrollHeight + "px";
+}
+function prepare(text) {
+    input.value = text;
+    resizeInput();
+    input.focus();
+}
+function scrollToBottom() {
+    chat.scrollTop = chat.scrollHeight;
+}
 
-    appendMessage("user", message);
-
-    messageInput.value = "";
-    messageInput.style.height = "auto";
-
-    setLoading(true);
-
-    const pendingMessage = appendMessage(
-        "assistant",
-        "Je consulte vos supports de cours...",
-        [],
-        "pending"
-    );
+async function send(question, retry = false) {
+    if (isSending || !question) return;
+    isSending = true;
+    lastQuestion = question;
+    welcome.hidden = true;
+    if (retry) {
+        messages.lastElementChild.remove();
+    } else {
+        messages.append(createElement("div", "question", question));
+        prepare("");
+    }
+    const turn = createElement("div", "turn", "");
+    const answer = createElement("article", "response pending", "Je consulte vos supports de cours...");
+    turn.append(answer);
+    messages.append(turn);
+    regenerate.hidden = true;
+    input.disabled = $("#send-button").disabled = true;
+    scrollToBottom();
 
     try {
         const response = await fetch("/api/chat", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                message: message,
-                conversation_id: conversationId
-            })
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message: question, conversation_id: conversationId})
         });
-
+        if (!response.ok) throw new Error("The assistant could not process your request.");
         const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                data.detail || "An error occurred while processing your question."
-            );
-        }
-
         if (!data.conversation_id || typeof data.answer !== "string") {
             throw new Error("The server returned an invalid response.");
         }
-
-        // Reuse this ID for all subsequent messages in this conversation.
         conversationId = data.conversation_id;
-
-        pendingMessage.remove();
-
-        appendMessage(
-            "assistant",
-            data.answer,
-            data.sources || []
-        );
-
+        answer.replaceChildren(createElement("div", "answer-text", data.answer));
+        const sources = renderSources(data.sources);
+        if (sources) answer.append(sources);
+        turn.append(actionTemplate.cloneNode(true));
     } catch (error) {
-        pendingMessage.remove();
-
-        appendMessage(
-            "assistant",
-            error.message || "Unable to contact the assistant.",
-            [],
-            "error"
-        );
-
+        answer.textContent = error.message;
+        answer.classList.add("error");
     } finally {
-        setLoading(false);
-        messageInput.focus();
+        isSending = false;
+        answer.classList.remove("pending");
+        input.disabled = $("#send-button").disabled = false;
+        regenerate.hidden = false;
+        scrollToBottom();
+        input.focus();
     }
-});
-
-
-// --------------------------------------------------
-// New conversation
-// --------------------------------------------------
-
-function startNewConversation() {
-    if (isSending) return;
-
-    conversationId = null;
-    messagesContainer.replaceChildren();
-    welcomeScreen.hidden = false;
-
-    messageInput.value = "";
-    messageInput.focus();
 }
 
-newChatButton.addEventListener("click", startNewConversation);
-
-
-// --------------------------------------------------
-// Example questions
-// --------------------------------------------------
-
-document.querySelectorAll(".suggestion-card").forEach((card) => {
-    card.addEventListener("click", () => {
-        messageInput.value = card.dataset.prompt || "";
-        messageInput.focus();
-        chatForm.requestSubmit();
-    });
-});
-
-
-// --------------------------------------------------
-// Textarea behavior
-// --------------------------------------------------
-
-messageInput.addEventListener("input", () => {
-    messageInput.style.height = "auto";
-    messageInput.style.height = `${messageInput.scrollHeight}px`;
-});
-
-messageInput.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+form.onsubmit = event => {
+    event.preventDefault();
+    send(input.value.trim());
+};
+input.oninput = resizeInput;
+input.onkeydown = event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
-        chatForm.requestSubmit();
+        form.requestSubmit();
     }
+};
+regenerate.onclick = () => send(lastQuestion, true);
+
+const brand = $(".brand-info");
+const brandName = $(".brand-name");
+const brandHelp = $("#brand-help");
+brand.onpointerenter = event => {
+    if (event.pointerType === "mouse") brandHelp.hidden = false;
+};
+brand.onpointerleave = event => {
+    if (event.pointerType === "mouse") brandHelp.hidden = true;
+};
+brandName.onfocus = () => {
+    if (brandName.matches(":focus-visible")) brandHelp.hidden = false;
+};
+brandName.onblur = () => { brandHelp.hidden = true; };
+brandName.onclick = event => {
+    brandHelp.hidden = event.pointerType === "touch" && !brandHelp.hidden;
+};
+document.addEventListener("pointerdown", event => {
+    if (!brand.contains(event.target)) brandHelp.hidden = true;
 });
 
+function setRail(open) {
+    brandHelp.hidden = true;
+    workspace.classList.toggle("collapsed", !mobile.matches && !open);
+    workspace.classList.toggle("drawer", mobile.matches && open);
+    $(".scrim").hidden = !(mobile.matches && open);
+    document.querySelectorAll(".toggle-rail").forEach(el => {
+        el.setAttribute("aria-expanded", String(open));
+    });
+}
+mobile.addEventListener("change", () => setRail(!mobile.matches));
+setRail(!mobile.matches);
+$(".open-rail").onclick = () => setRail(true);
+$(".brand .toggle-rail").onclick = $(".scrim").onclick = () => setRail(false);
+document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    if (!brandHelp.hidden) brandHelp.hidden = true;
+    else if (mobile.matches) setRail(false);
+});
 
-// --------------------------------------------------
-// Initialization
-// --------------------------------------------------
+function focusChat() {
+    if (mobile.matches) setRail(false);
+    input.focus();
+}
+$("#helper").onclick = focusChat;
+function newConversation() {
+    if (isSending) return;
+    messages.replaceChildren();
+    welcome.hidden = false;
+    chat.scrollTop = 0;
+    search.value = "";
+    conversationId = null;
+    lastQuestion = "";
+    regenerate.hidden = true;
+    prepare("");
+    $("#conversations").hidePopover();
+    focusChat();
+}
+$("#new-chat-button").onclick = $("[data-new]").onclick = newConversation;
 
+welcome.querySelectorAll(".suggestions button").forEach(button => {
+    button.onclick = () => prepare(button.querySelector("span").textContent);
+});
+
+document.querySelectorAll("[data-prompt]").forEach(button => {
+    button.onclick = () => {
+        $("#templates").hidePopover();
+        prepare(button.dataset.prompt);
+        focusChat();
+    };
+});
+document.querySelectorAll("[data-theme-toggle]").forEach(button => {
+    button.onclick = () => {
+        const light = document.documentElement.classList.toggle("light");
+        document.querySelectorAll("[data-theme-toggle]").forEach(el => {
+            el.setAttribute("aria-pressed", String(light));
+        });
+        $("#settings").hidePopover();
+    };
+});
+
+const search = $(".search input");
+search.addEventListener("input", () => {
+    const term = search.value.trim().toLowerCase();
+    const candidates = messages.querySelectorAll(".question, .response");
+    for (const el of candidates) {
+        el.classList.toggle("match", !!term && el.textContent.toLowerCase().includes(term));
+    }
+    messages.querySelector(".match")?.scrollIntoView({block: "center"});
+});
+search.onkeydown = event => {
+    if (event.key !== "Enter") return;
+    const match = messages.querySelector(".match");
+    if (match) {
+        if (mobile.matches) setRail(false);
+        match.scrollIntoView({block: "center"});
+    } else notify("No matching messages");
+};
+
+$("#stats").onbeforetoggle = () => {
+    $("#stats").textContent = "Questions: " + messages.querySelectorAll(".question").length +
+        " · Sources: " + messages.querySelectorAll(".source-card").length;
+};
+async function checkConnection() {
+    try {
+        const ready = location.protocol !== "file:" && (await fetch("/health/ready")).ok;
+        $("#status").textContent = ready ? "Assistant online" : "Assistant unavailable";
+    } catch {
+        $("#status").textContent = "Assistant unavailable";
+    }
+}
+$("#status").ontoggle = event => {
+    if (event.newState === "open") checkConnection();
+};
 checkConnection();
+
+$("#attach").onclick = () => $("#text-file").click();
+$("#text-file").onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = "";
+    if (file.size > input.maxLength * 4) return notify("Text exceeds the 2000 character limit.");
+    try {
+        const combined = [input.value, await file.text()].filter(Boolean).join("\n");
+        if (combined.length > input.maxLength) return notify("Text exceeds the 2000 character limit.");
+        prepare(combined);
+    } catch {
+        notify("Could not read the file.");
+    }
+};
+
+const dictate = $("#dictate");
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition;
+dictate.onclick = () => {
+    if (!Recognition) return notify("Speech input is unavailable in this browser.");
+    if (recognition) return recognition.stop();
+    recognition = new Recognition();
+    recognition.lang = navigator.language;
+    recognition.onresult = event => {
+        const transcript = event.results[0][0].transcript;
+        prepare((input.value + " " + transcript).trim().slice(0, input.maxLength));
+    };
+    recognition.onerror = () => notify("Voice input unavailable.");
+    recognition.onend = () => {
+        dictate.setAttribute("aria-pressed", "false");
+        recognition = null;
+    };
+    dictate.setAttribute("aria-pressed", "true");
+    recognition.start();
+};

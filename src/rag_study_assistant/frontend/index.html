@@ -1,124 +1,147 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f8f9fc">
-    <title>Study Assistant</title>
-    <link rel="stylesheet" href="/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1c1c25">
+  <title>Study Assistant — ISISTCOM Engineering Cycle</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
 </head>
 <body>
-    <div class="app-layout">
-
-        <aside class="sidebar">
-            <div class="brand">
-                <div class="brand-icon">S</div>
-                <div>
-                    <h2>Study Assistant</h2>
-                    <span>AI-powered learning</span>
-                </div>
-            </div>
-
-            <button id="new-chat-button" class="new-chat-button">
-                <span>＋</span> New conversation
-            </button>
-
-            <div class="sidebar-info">
-                <span class="sidebar-label">YOUR STUDY SPACE</span>
-                <div class="info-item">
-                    <span class="info-icon">▤</span>
-                    <span>Course materials</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-icon">✧</span>
-                    <span>AI-powered explanations</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-icon">⌕</span>
-                    <span>Referenced answers</span>
-                </div>
-            </div>
-
-            <div class="sidebar-footer">
-                <div class="status-dot"></div>
-                <span>Private study session</span>
-            </div>
-        </aside>
-
-        <main class="main-content">
-            <header class="topbar">
-                <div>
-                    <span class="topbar-title">Your learning space</span>
-                    <span class="topbar-subtitle">Ask. Understand. Learn.</span>
-                </div>
-
-                <div class="connection-status" id="connection-status">
-                    <span class="status-dot"></span>
-                    <span id="connection-label">Connecting...</span>
-                </div>
-            </header>
-
-            <section class="chat-container" id="chat-container">
-
-                <div id="welcome-screen" class="welcome-screen">
-                    <div class="welcome-icon">✦</div>
-                    <h1>What would you like to learn today?</h1>
-                    <p>
-                        Ask questions about your university courses.
-                        I'll help you understand concepts using your
-                        provided study materials.
-                    </p>
-
-                    <div class="suggestion-grid">
-                        <button class="suggestion-card" data-prompt="Explique-moi les collections en Java.">
-                            <span>01 · Java</span>
-                            <strong>Explain Java collections</strong>
-                            <small>Understand interfaces and implementations.</small>
-                        </button>
-
-                        <button class="suggestion-card" data-prompt="Quelle est la différence entre XSLT et XPath ?">
-                            <span>02 · XML</span>
-                            <strong>Compare XSLT and XPath</strong>
-                            <small>Explore their differences and uses.</small>
-                        </button>
-
-                        <button class="suggestion-card" data-prompt="Pourquoi OFDM réduit-il l'interférence intersymbole (ISI) ?">
-                            <span>03 · Networks</span>
-                            <strong>Understand OFDM</strong>
-                            <small>Learn how it reduces intersymbol interference.</small>
-                        </button>
-                    </div>
-                </div>
-
-                <div id="messages" class="messages" aria-live="polite"></div>
-
-            </section>
-
-            <footer class="composer-area">
-                <form id="chat-form" class="chat-form">
-                    <textarea
-                        id="message-input"
-                        rows="1"
-                        maxlength="2000"
-                        placeholder="Ask something about your courses..."
-                        aria-label="Your question"
-                        required
-                    ></textarea>
-
-                    <button type="submit" id="send-button" class="send-button" aria-label="Send message">
-                        ↑
-                    </button>
-                </form>
-
-                <p class="disclaimer">
-                    Answers are generated from your course materials.
-                    Always check the cited sources.
-                </p>
-            </footer>
-        </main>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-panel" viewBox="0 0 24 24"><rect x="2.4" y="2.5" width="19.2" height="19" rx="2.2"/><path d="M9 3v18m8-13-4 4 4 4"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.9" cy="10.9" r="8.8"/><path d="m17.5 17.5 4.3 4.3"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M2 21v-9a10 10 0 1 1 10 10H3a1 1 0 0 1-1-1Z"/><path d="M7.5 10h9M7.5 14h6"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 8c0-4 1.6-6 5.3-6h1.5c3 0 3.3 3.5 6 3.5H17c3.4 0 5 2 5 5.3v5.6c0 3.7-2 5.6-5.5 5.6h-9C4 22 2 20 2 16Z"/><path d="M7 15h10"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+      <symbol id="i-stats" viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="5"/><path d="M7 17v-6m5 6V6m5 11v-4"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 4 .8-2.1q2.3-.8 4.4 0L15 4l2.2 1.4 2.2-.4 2.3 4-1.6 2v2l1.6 2-2.3 4-2.4-.4-2 1.3-.8 2.2q-2.2.7-4.4 0L9 20l-2.2-1.4-2.2.4-2.3-4 1.5-2v-2L2.3 9l2.3-4 2.2.4Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.5 10a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 1.1-1.5 2m0 3h.01"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v5m0 3h.01"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.3"/><path d="M12 1v2.4m0 17.2V23M1 12h2.4m17.2 0H23M4.2 4.2 6 6m12 12 1.8 1.8m0-15.6L18 6M6 18l-1.8 1.8"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5.5 9a6.5 6.5 0 0 1 13 0c0 3.2.7 5.5 2.2 7 .9 1.1-.1 1.7-1.1 1.7H4.4c-1.1 0-2-.6-1.1-1.7 1.5-1.5 2.2-3.8 2.2-7ZM9 21q3 2.8 6 0"/><circle cx="19" cy="4" r="2.7" stroke="none" fill="#ffa857"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m15 2 2.1 5.6L23 10l-5.9 2.1L15 18l-2.2-5.9L7 10l5.8-2.4ZM6 13l1.6 3.5L11 18l-3.4 1.5L6 23l-1.5-3.5L1 18l3.5-1.5Z"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9q2 0 2 2v1"/></symbol>
+      <symbol id="i-like" viewBox="0 0 24 24"><path d="M6 10H3q-1 0-1 1v8q0 1 1 1h3zm0 0 3-2 3-6q4 0 2 7h5q3 0 2 3l-2.4 7q-.7 2-3 2h-5L6 19"/></symbol>
+      <symbol id="i-regen" viewBox="0 0 24 24"><path d="M19 6A9 9 0 1 1 13.5 3M10 0l4 3.5L10 7"/></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><path d="m19 10-9.7 9.7A5.8 5.8 0 0 1 1.1 11.5l10-10a4 4 0 0 1 5.7 5.7l-9.2 9.2a2.2 2.2 0 1 1-3.1-3.1l8-8" transform="translate(2 2) scale(.96)"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8" y="1" width="8" height="14" rx="4"/><path d="M4 10v1a8 8 0 0 0 16 0v-1m-8 9v4m-4 0h8"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="m3.2 7.9 14.1-5.2c3.9-1.4 5.4.3 4.1 4.1l-5.2 14c-1 2.7-3.6 1.7-4.6-.4L9 15l-5.7-2.7c-2.4-1.2-2.4-3.5-.1-4.4ZM9 15l6-6"/></symbol>
+    </defs>
+  </svg>
+  <div class="workspace">
+    <aside id="sidebar" aria-label="Workspace">
+      <div class="brand">
+        <div class="brand-info">
+          <button type="button" class="brand-name" aria-describedby="brand-help">
+            <span class="mark" aria-hidden="true"><i></i></span>
+            <span>Study Assistant<small>ISISTCOM · Engineering Cycle</small></span>
+          </button>
+          <p id="brand-help" role="tooltip" hidden>Ask in French or English for explanations and page references from your course notes.</p>
+        </div>
+        <button type="button" aria-label="Collapse sidebar" title="Collapse sidebar" class="toggle-rail" aria-controls="sidebar" aria-expanded="true"><svg aria-hidden="true"><use href="#i-panel"/></svg></button>
+      </div>
+      <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" aria-label="Search messages" placeholder="Search"></label>
+      <nav aria-label="Messaging">
+        <button class="chosen" aria-current="page" id="helper"><svg aria-hidden="true"><use href="#i-chat"/></svg>Chat Helper</button>
+        <button popovertarget="templates"><svg aria-hidden="true"><use href="#i-folder"/></svg>Templates<span class="small"><svg aria-hidden="true"><use href="#i-down"/></svg></span></button>
+        <button id="new-chat-button" title="New conversation"><svg aria-hidden="true"><use href="#i-plus"/></svg>New chat</button>
+        <button popovertarget="stats"><svg aria-hidden="true"><use href="#i-stats"/></svg>Statistics</button>
+        <h2>SETTINGS &amp; HELP</h2>
+        <button popovertarget="settings"><svg aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+        <button popovertarget="info"><svg aria-hidden="true"><use href="#i-help"/></svg>Updates &amp; FAQ</button>
+      </nav>
+    </aside>
+    <button class="scrim" aria-label="Close sidebar" hidden></button>
+    <header class="topbar">
+      <button type="button" aria-label="Open sidebar" title="Open sidebar" class="toggle-rail open-rail" aria-controls="sidebar" aria-expanded="false"><svg aria-hidden="true"><use href="#i-panel"/></svg></button>
+      <h1>Study chat</h1>
+      <button type="button" aria-label="Conversation menu" title="Conversation menu" class="small menu" popovertarget="conversations"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+      <div class="tools">
+        <button type="button" aria-label="Notifications" title="Notifications" popovertarget="status"><svg aria-hidden="true"><use href="#i-bell"/></svg></button>
+        <button type="button" aria-label="Information" title="Information" popovertarget="info"><svg aria-hidden="true"><use href="#i-info"/></svg></button>
+        <button type="button" aria-label="Toggle theme" title="Toggle theme" data-theme-toggle aria-pressed="false"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
+      </div>
+    </header>
+    <main class="thread">
+      <section id="chat-container" aria-label="Chat">
+        <section id="welcome" aria-labelledby="welcome-title">
+          <svg class="book" viewBox="0 0 64 56" aria-hidden="true">
+            <path d="M32 17Q20 9 4 13v34q16-4 28 4 12-8 28-4V13q-16-4-28 4Z" fill="currentColor" opacity=".14"/>
+            <path d="M32 17Q20 9 4 13v34q16-4 28 4 12-8 28-4V25M32 17v34M12 23q6-1 12 2m-12 7q6-1 12 2m16 0q6-3 12-2"/>
+            <use href="#i-spark" x="35" width="25" height="25"/>
+          </svg>
+          <h2 id="welcome-title">Welcome to Study Assistant</h2>
+          <p>Ask in French or English. I’ll use your course notes and point you to the relevant pages.</p>
+          <div class="suggestions" role="group" aria-label="Suggested course questions">
+              <button type="button">
+                <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5Zm12 1h2a3 3 0 0 1 0 6h-2M8 7c-3-3 3-3 0-6m5 6c-3-3 3-3 0-6"/></svg>Java</strong>
+                <span lang="fr">Quelle différence y a-t-il entre une classe et un objet en Java ?</span>
+                <svg class="insert" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </button>
+              <button type="button">
+                <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 20h.01"/></svg>Wireless networks</strong>
+                <span lang="en">How do Wi-Fi stations communicate in ad hoc and infrastructure modes?</span>
+                <svg class="insert" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </button>
+              <button type="button">
+                <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>XML &amp; XPath</strong>
+                <span lang="en">In XPath, how do I select the current node and its parent?</span>
+                <svg class="insert" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </button>
+              <button type="button">
+                <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>Microprocessors</strong>
+                <span lang="fr">Comment le DMA utilise-t-il le bus en mode rafale et par vol de cycle ?</span>
+                <svg class="insert" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </button>
+              <button type="button">
+                <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg>Digital communications</strong>
+                <span lang="fr">À quoi sert la bande de garde en multiplexage fréquentiel ?</span>
+                <svg class="insert" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </button>
+              <button type="button">
+                <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5m10 0h5M7 5l10 7-10 7Zm10 0v14"/></svg>Semiconductors</strong>
+                <span lang="en">How do N-type and P-type semiconductors differ?</span>
+                <svg class="insert" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </button>
+          </div>
+        </section>
+        <div id="messages" aria-live="polite"></div>
+      </section>
+      <template id="answer-actions">
+        <div class="actions">
+          <button type="button" aria-label="Helpful" title="Helpful" aria-pressed="false"><svg aria-hidden="true"><use href="#i-like"/></svg></button>
+          <button type="button" aria-label="Not helpful" title="Not helpful" aria-pressed="false"><svg class="downvote" aria-hidden="true"><use href="#i-like"/></svg></button>
+          <button type="button" aria-label="Copy response" title="Copy response" class="copy-answer"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+        </div>
+      </template>
+      <footer>
+        <button class="regenerate" hidden><svg aria-hidden="true"><use href="#i-regen"/></svg>Regenerate response</button>
+        <form class="composer" id="chat-form">
+          <button type="button" aria-label="Attach a text file" title="Attach a text file" id="attach"><svg aria-hidden="true"><use href="#i-clip"/></svg></button>
+          <input type="file" hidden id="text-file" accept="text/plain,.txt,.md">
+          <button type="button" aria-label="Voice input" title="Voice input" id="dictate" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg></button>
+          <label class="field">
+            <textarea id="message-input" aria-label="Your question" rows="1" placeholder="Ask a question" maxlength="2000" required></textarea>
+          </label>
+          <button id="send-button" type="submit" aria-label="Send message"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+        </form>
+      </footer>
+    </main>
+    <div id="conversations" popover><button data-new>New conversation</button></div>
+    <div id="templates" popover>
+      <button data-prompt="Explique-moi les collections en Java.">Explain Java collections</button>
+      <button data-prompt="Quelle est la différence entre XSLT et XPath ?">Compare XSLT and XPath</button>
+      <button data-prompt="Pourquoi OFDM réduit-il l'interférence intersymbole (ISI) ?">Understand OFDM</button>
     </div>
-
-    <script src="/app.js"></script>
+    <div id="settings" popover><button data-theme-toggle aria-pressed="false">Toggle theme</button></div>
+    <div id="stats" popover></div>
+    <div id="status" popover role="status">Connecting...</div>
+    <div id="info" popover>Ask a question about your courses. Press Enter to send or Shift + Enter for a new line. Expand the sources below an answer to check the course material.</div>
+    <div class="notice" role="status" hidden></div>
+  </div>
 </body>
 </html>

@@ -3,6 +3,7 @@ services:
   api:
     build: .
     image: rag-study-assistant:local
+    gpus: all
 
     ports:
       - "127.0.0.1:8000:8000"
@@ -11,6 +12,7 @@ services:
       QDRANT_URL: http://qdrant:6333
       REDIS_URL: redis://redis:6379/0
       OLLAMA_HOST: http://host.docker.internal:11434
+      HF_HUB_OFFLINE: "${HF_HUB_OFFLINE:-1}"
 
     volumes:
       - hf_cache:/app/model_cache
