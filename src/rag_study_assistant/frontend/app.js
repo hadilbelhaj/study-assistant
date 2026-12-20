@@ -13,6 +13,32 @@ let conversationId = null;
 let isSending = false;
 let lastQuestion = "";
 
+const authEvents = typeof BroadcastChannel === "function" ? new BroadcastChannel("auth") : null;
+function leaveChat() {
+    messages.replaceChildren();
+    input.value = "";
+    location.replace("/");
+}
+if (authEvents) authEvents.onmessage = leaveChat;
+window.addEventListener("pageshow", event => {
+    if (event.persisted) leaveChat();
+});
+$("#sign-out").onclick = async () => {
+    if (!confirm("Sign out of Study Assistant?")) return;
+    try {
+        const response = await fetch("/auth/logout", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: "{}"
+        });
+        if (response.status !== 204 && response.status !== 401) throw new Error();
+        authEvents?.postMessage("signed-out");
+        leaveChat();
+    } catch {
+        notify("Sign-out failed. Check your connection and try again.");
+    }
+};
+
 function createElement(tag, className, text = "") {
     const element = document.createElement(tag);
     element.className = className;
@@ -157,6 +183,7 @@ async function send(question, retry = false) {
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({message: question, conversation_id: conversationId})
         });
+        if (response.status === 401) return leaveChat();
         if (!response.ok) throw new Error("The assistant could not process your request.");
         const data = await response.json();
         if (!data.conversation_id || typeof data.answer !== "string") {
@@ -297,8 +324,9 @@ $("#stats").onbeforetoggle = () => {
 };
 async function checkConnection() {
     try {
-        const ready = location.protocol !== "file:" && (await fetch("/health/ready")).ok;
-        $("#status").textContent = ready ? "Assistant online" : "Assistant unavailable";
+        const response = location.protocol !== "file:" && await fetch("/health/ready");
+        if (response.status === 401) return leaveChat();
+        $("#status").textContent = response.ok ? "Assistant online" : "Assistant unavailable";
     } catch {
         $("#status").textContent = "Assistant unavailable";
     }

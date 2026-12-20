@@ -7,6 +7,7 @@ __pycache__/
 *.py[cod]
 .env
 .env.*
+docker-compose.override.yml
 !.env.example
 data/
 notebooks/

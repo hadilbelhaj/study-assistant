@@ -13,9 +13,12 @@ services:
       REDIS_URL: redis://redis:6379/0
       OLLAMA_HOST: http://host.docker.internal:11434
       HF_HUB_OFFLINE: "${HF_HUB_OFFLINE:-1}"
+      APP_DATABASE_PATH: /app/data/study.sqlite3
+      PUBLIC_SIGNUP: "${PUBLIC_SIGNUP:-0}"
 
     volumes:
       - hf_cache:/app/model_cache
+      - app_data:/app/data
 
     depends_on:
       qdrant:
@@ -72,3 +75,5 @@ volumes:
   redis_data:
 
   hf_cache:
+
+  app_data:

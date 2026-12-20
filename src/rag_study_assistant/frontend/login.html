@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1c1c25">
+  <title>Sign in — Study Assistant</title>
+  <link rel="stylesheet" href="/style.css?v=accounts1">
+  <script defer src="/login.js?v=accounts1"></script>
+</head>
+<body class="login-page">
+  <main class="login-panel">
+    <div class="brand-name"><span class="mark" aria-hidden="true"><i></i></span>
+      <span>Study Assistant<small>ISISTCOM · Engineering Cycle</small></span>
+    </div>
+    <h1 tabindex="-1">Sign in to study</h1>
+    <p id="instructions">Use your Study Assistant email and password.</p>
+    <form id="sign-in" method="post" action="/auth/sign-in">
+      <label>Email address
+        <input type="email" name="email" autocomplete="email" maxlength="254" required>
+      </label>
+      <label hidden>Verification code
+        <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required disabled>
+      </label>
+      <label hidden>Display name
+        <input name="display_name" autocomplete="nickname" maxlength="60" required disabled>
+      </label>
+      <label>Password
+        <input type="password" name="password" autocomplete="current-password" maxlength="128" required>
+        <small hidden>Use 15–128 characters. A passphrase works well.</small>
+      </label>
+      <label hidden>Invitation code
+        <input type="password" name="invite" autocomplete="one-time-code" maxlength="128" required disabled>
+      </label>
+      <p id="login-error" role="alert" hidden></p>
+      <button type="submit" class="chosen">Sign in</button>
+    </form>
+    <div class="login-options">
+      <button id="register" hidden>Create account</button>
+      <button id="resend" hidden>Resend code</button>
+      <button id="back" hidden>Back to sign in</button>
+      <button id="invitation">Use an invitation</button>
+    </div>
+    <p class="login-privacy">Sessions last up to 8 hours. The last 20 messages per chat are kept for up to 24 hours after activity. Avoid personal or sensitive information.</p>
+  </main>
+</body>
+</html>

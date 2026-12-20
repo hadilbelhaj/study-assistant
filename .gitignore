@@ -6,8 +6,10 @@ __pycache__/
 
 # Secrets
 .env
+/docker-compose.override.yml
 
 # Data — course PDFs and derived indexes stay local/private, never in git
+data/app/
 data/raw/*
 data/processed/*
 data/vectorstore/*

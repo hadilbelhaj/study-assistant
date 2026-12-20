@@ -34,6 +34,7 @@ COPY config.yaml ./config.yaml
 # Run as a non-root user
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /app/model_cache \
+    && mkdir -m 0700 /app/data \
     && chown -R app:app /app
 
 USER app

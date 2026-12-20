@@ -2,13 +2,14 @@
 
 import logging
 from contextlib import asynccontextmanager
-from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 
+from rag_study_assistant import database, invitations
+from rag_study_assistant.api import auth
 from rag_study_assistant.api.schemas import ChatRequest, ChatResponse
 from rag_study_assistant.conversation_store import ConversationStore
 from rag_study_assistant.ollama_client import get_ollama_client
@@ -25,14 +26,17 @@ inference_lock = Lock()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    app.state.database_path = database.initialize()
     store = ConversationStore()
     app.state.conversation_store = store
+    app.state.auth_db = invitations.connect()
 
     logger.info("RAG Study Assistant API started.")
 
     try:
         yield
     finally:
+        app.state.auth_db.close()
         store.close()
         logger.info("RAG Study Assistant API stopped.")
 
@@ -43,6 +47,8 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+app.middleware("http")(auth.protect)
+app.include_router(auth.router)
 
 
 @app.get("/health/live")
@@ -55,6 +61,7 @@ def liveness():
 def readiness(request: Request):
     """Check whether the required services are reachable."""
     try:
+        database.check_schema(request.app.state.database_path)
         request.app.state.conversation_store.ping()
 
         qdrant_client = get_qdrant_client()
@@ -84,7 +91,7 @@ def chat_endpoint(payload: ChatRequest, request: Request):
         with inference_lock:
             result = rag_query(
                 payload.message,
-                conversation_id=str(conversation_id),
+                conversation_id=f"{request.state.session_id}:{conversation_id}",
                 conversation_store=request.app.state.conversation_store,
             )
 
@@ -105,10 +112,8 @@ def chat_endpoint(payload: ChatRequest, request: Request):
         )
 
 
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
-
 app.mount(
     "/",
-    StaticFiles(directory=FRONTEND_DIR, html=True),
+    StaticFiles(directory=auth.FRONTEND_DIR, html=True),
     name="frontend",
 )

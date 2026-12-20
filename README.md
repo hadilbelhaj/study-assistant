@@ -8,6 +8,7 @@ Study Assistant answers questions about engineering courses in French and Englis
 
 ## What's new
 
+- **Email-verified accounts.** Enable self-registration for a class test, then close registration while keeping password sign-in available. One-time invitations still work independently.
 - **Course chat.** The responsive welcome screen offers six editable questions across Java, wireless networks, XML and XPath, microprocessors, digital communications and semiconductors. Choose a question, edit it if needed, then press Enter. **New chat** starts a fresh conversation.
 - **GPU acceleration in Docker.** The API runs embedding and reranking on NVIDIA hardware with PyTorch `2.14.0+cu130`. Docker caches the CUDA and Python dependencies separately from application code, so editing the frontend can reuse those layers.
 - **Faster follow-ups.** Query rewriting and answer generation now share an 8,192-token Ollama context. This eliminated two model reloads during the tested follow-up.
@@ -45,10 +46,97 @@ If the existing Compose database services are stopped, start them with `docker c
 ```powershell
 docker compose up -d --build --no-deps --wait api
 docker compose exec -T api python -c "import torch; print(torch.__version__, torch.cuda.get_device_name(0))"
-Invoke-RestMethod http://127.0.0.1:8000/health/ready
+Invoke-RestMethod http://127.0.0.1:8000/health/live
 ```
 
-Open [Study Assistant](http://127.0.0.1:8000/). Try **Quelles sont les principales collections en Java ?**, expand the cited sources, then ask **Quelle est la différence entre List et Set ?** in the same chat. This checks retrieval, generation, source display and conversation history together.
+### Register and sign in
+
+Registration defaults to closed. First [configure Gmail](#optional-gmail-credentials-on-windows) and test delivery. Anyone with the application URL and an accessible email address can register while signup is open. Only share the tunnel link with intended testers.
+
+To open registration for a test, run the following in PowerShell from the repository root. Only the API is recreated.
+
+```powershell
+$env:PUBLIC_SIGNUP = "1"
+docker compose up -d --build --no-deps --wait api
+```
+
+Open the HTTPS tunnel, select **Create account** and request a code. Keep that tab open. Enter the six-digit code, a display name and a 15–128 character password. Successful verification creates the account and signs you in. Use your email and password on later visits. Existing passwords cannot be replaced through registration. Password recovery is not available yet.
+
+- Codes expire after ten minutes or five failed attempts. A successful resend replaces the previous code. Reloading the form requires a new code.
+- Email requests have a 60-second cooldown per address and limits of five per address per hour, 40 total per hour and 150 total per day. Sign-in allows eight attempts per address and 60 total per minute.
+- SQLite stores the email, display name, salted scrypt password hash and verification timestamp. Redis holds temporary challenges and sessions. Sessions last up to eight hours. Chat history is still scoped to the current session.
+
+To close registration, run the following. Existing accounts can still sign in. A container restart preserves the setting. Recreating the API in a fresh shell uses the default unless you set it again.
+
+```powershell
+$env:PUBLIC_SIGNUP = "0"
+docker compose up -d --no-build --no-deps --wait api
+```
+
+### Sign in by invitation
+
+For temporary access, select **Use an invitation**. Generate a code once per approved classmate and enter one email address at the prompt. Revoking an invitation only affects invitation access. Registered accounts are separate.
+
+```powershell
+docker compose exec api python -m rag_study_assistant.invitations issue
+```
+
+Send the code privately to the exact email address you entered. Invitations are still delivered manually. Anyone with both the address and the unused code can redeem it. Keep codes out of URLs, screenshots, shared terminals and Git.
+
+- Each code works once within 24 hours. Eight attempts are allowed per invitation per minute.
+- Each session lasts up to eight hours. A replacement code immediately invalidates the old code and session. After logout, expiry, changing devices or switching tunnel hostnames, issue a fresh invitation.
+- To revoke a pending invitation or active session, run `docker compose exec api python -m rag_study_assistant.invitations revoke` and enter the same email. This blocks future requests. A response already in progress may finish.
+- Sessions use a Secure, HttpOnly cookie. Use HTTPS for remote access. Conversation IDs are scoped to the signed-in session. Logging out does not erase the Redis message history, which expires after 24 hours of inactivity.
+
+Open [Study Assistant](http://127.0.0.1:8000/) and sign in. Try **Quelles sont les principales collections en Java ?**, expand the cited sources, then ask **Quelle est la différence entre List et Set ?** in the same chat. This checks retrieval, generation, source display and conversation history together.
+
+### Optional Gmail credentials on Windows
+
+With Docker Desktop running and the API image already built, run this from the project root in PowerShell.
+
+```powershell
+.\scripts\setup-gmail.ps1 -Activate
+```
+
+Enter the sender address and the corresponding Google app password at the hidden password prompt. Keep the password out of commands, chat and Git. The script saves a plaintext file at `%LOCALAPPDATA%\RagStudyAssistant\smtp\gmail.json` outside the repository. Windows permissions restrict access to your account. Administrators and users with Docker access may still read it.
+
+The script copies `docker-compose.smtp.yml` to an ignored local `docker-compose.override.yml`. Use the default `docker compose` commands so that Compose loads the override. Only the API receives the read-only secret at `/run/secrets/gmail_smtp`. Activation briefly interrupts chat while recreating the API and verifies the mount. It leaves invitation login unchanged and does not test Gmail or send email.
+
+To replace the saved credentials, run `.\scripts\setup-gmail.ps1 -Rotate -Activate`.
+
+#### Test Gmail delivery
+
+Run the following once from the repository root in PowerShell. It runs the local [email module](src/rag_study_assistant/verification_email.py) inside the existing API container without rebuilding or restarting it. The command sends **one real email to the configured sender's own inbox**.
+
+```powershell
+Get-Content -Raw .\src\rag_study_assistant\verification_email.py | docker compose exec -T api python -B - --test-self
+```
+
+Look for **Study Assistant - Email delivery test** in the sender's inbox or spam folder. SMTP acceptance alone does not confirm arrival. The six-digit test code has no login or verification privileges. Keep it private. The command does not create an account, change the database or expose a public email endpoint.
+
+### Application database
+
+At startup the API initializes a versioned SQLite database in the `app_data` Docker
+volume at `/app/data/study.sqlite3`. Local Python runs default to the Git-ignored
+`data/app/study.sqlite3`. Set `APP_DATABASE_PATH` to override the file path.
+No additional service or port is needed. Keep the same Compose project name and
+preserve the volume when rebuilding. Back up the database separately.
+
+The [schema](src/rag_study_assistant/database.py) prepares four tables for the
+account rollout. Users have verification and suspension timestamps. Each
+conversation has one owner and an expiry 30 days after creation. Messages can
+retain source metadata. Each answer can receive a positive or negative rating
+and an optional comment. Deleting a conversation cascades to its messages and feedback.
+
+The API stores verified accounts in SQLite. It does not yet
+copy chat history to SQLite or save feedback. Scheduled expiry
+will be connected when persistent chat history is enabled.
+
+To check the database without printing user data, run the following in PowerShell.
+
+```powershell
+docker compose exec -T api python -B -c "import os; from pathlib import Path; from rag_study_assistant.database import check_schema; check_schema(Path(os.environ['APP_DATABASE_PATH'])); print('Schema OK')"
+```
 
 ### Service connections
 
@@ -74,21 +162,16 @@ Open [Study Assistant](http://127.0.0.1:8000/). Try **Quelles sont les principal
 | Endpoint | Purpose |
 | --- | --- |
 | `GET /health/live` | Checks that the API process responds |
-| `GET /health/ready` | Checks Redis, Qdrant and Ollama connectivity. A successful response does not verify model inference or index contents. |
+| `GET /auth/options` | Reports whether registration is open |
+| `POST /auth/register` | Requests an email code and returns a temporary ticket |
+| `POST /auth/verify` | Checks the ticket and code, creates the account and starts a session |
+| `POST /auth/sign-in` | Signs in an existing verified account with email and password |
+| `POST /auth/login` | Redeems an email and one-time code for a session cookie |
+| `POST /auth/logout` | Invalidates the active session |
+| `GET /health/ready` | Checks the SQLite schema and Redis, Qdrant and Ollama connectivity. A successful response does not verify model inference or index contents. |
 | `POST /api/chat` | Accepts a message of 1–2,000 characters and an optional conversation UUID. Returns `conversation_id`, `answer` and `sources`. |
 
-Use the returned conversation ID for follow-ups. Omit it to start a new chat.
-
-```powershell
-$uri = "http://127.0.0.1:8000/api/chat"
-$request = @{ Uri = $uri; Method = "Post"; ContentType = "application/json; charset=utf-8" }
-$first = Invoke-RestMethod @request -Body (@{ message = "What is a Java class?" } | ConvertTo-Json)
-$first.answer
-$first.sources | Select-Object id, source_file, page_start, page_end, chunk_ids
-
-$next = @{ message = "How does it differ from an object?"; conversation_id = $first.conversation_id }
-Invoke-RestMethod @request -Body ($next | ConvertTo-Json)
-```
+Sign in before using the interactive docs, readiness endpoint or chat. Send JSON for POST requests. Use the returned conversation ID for follow-ups in that session. Omit it to start a new chat.
 
 See the [request and response schemas](src/rag_study_assistant/api/schemas.py) or open the running [interactive API documentation](http://127.0.0.1:8000/docs).
 

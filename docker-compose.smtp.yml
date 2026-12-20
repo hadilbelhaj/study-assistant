@@ -1,0 +1,14 @@
+# Optional Windows configuration. Enable locally with scripts/setup-gmail.ps1.
+services:
+  api:
+    environment:
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: "587"
+      SMTP_STARTTLS: "true"
+      SMTP_CREDENTIALS_FILE: /run/secrets/gmail_smtp
+    secrets:
+      - gmail_smtp
+
+secrets:
+  gmail_smtp:
+    file: "${LOCALAPPDATA:?Windows LOCALAPPDATA is required}/RagStudyAssistant/smtp/gmail.json"
