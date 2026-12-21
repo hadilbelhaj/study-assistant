@@ -9,6 +9,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 import pytest
 
+from evaluation import evaluate_abstention
 from evaluation.evaluate_retrieval import load_questions
 from rag_study_assistant.schemas import EvaluationExample
 
@@ -22,7 +23,7 @@ def normalize(text):
 
 
 def test_question_quality_and_coverage():
-    assert len(CASES) == 30
+    assert len(CASES) == 52
     assert len({q["id"] for q in CASES}) == len(CASES)
     assert len({normalize(q["question"]) for q in CASES}) == len(CASES)
     for q in CASES:
@@ -50,11 +51,31 @@ def test_question_quality_and_coverage():
 def test_retrieval_split_excludes_abstentions_and_holds_back_unseen_labels():
     dev = load_questions(DATASET)
     heldout = load_questions(DATASET, "heldout")
-    assert (len(dev), len(heldout)) == (19, 8)
+    assert (len(dev), len(heldout)) == (19, 30)
+    assert {q["id"] for q in CASES if not q["answerable"]} == {"q035", "q036", "q037"}
     assert all(q["split"] == "dev" for q in dev)
     assert all(q["split"] == "heldout" for q in heldout)
     assert all(q["answerable"] for q in dev + heldout)
     assert not {i for q in dev for i in q["evidence"]} & {i for q in heldout for i in q["evidence"]}
+
+
+def test_abstention_requires_only_the_fallback_and_no_sources(monkeypatch, capsys):
+    controls = [q for q in CASES if not q["answerable"]]
+    replies = iter([
+        {"answer": evaluate_abstention.NO_ANSWER, "sources": []},
+        {"answer": evaluate_abstention.NO_ANSWER, "sources": [{"id": "S1"}]},
+        {"answer": evaluate_abstention.NO_ANSWER + " A guess.", "sources": []},
+    ])
+    calls = []
+
+    def ask(question, *, metadata_filter):
+        calls.append((question, metadata_filter))
+        return next(replies)
+
+    monkeypatch.setattr(evaluate_abstention, "rag_query", ask)
+    evaluate_abstention.main()
+    assert calls == [(q["question"], q["metadata_filter"]) for q in controls]
+    assert "Exact fallback with no sources: 1/3" in capsys.readouterr().out
 
 
 def test_labels_against_local_corpus():

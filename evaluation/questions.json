@@ -1177,5 +1177,803 @@
       "Wi-Fi 7"
     ],
     "grading_rationale": "Le cours décrit d’autres mécanismes Wi-Fi. Ne pas les présenter comme des modes MLO."
+  },
+  {
+    "id": "q038",
+    "split": "heldout",
+    "language": "fr",
+    "category": "comparison",
+    "course": "communication-numerique",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Comment le Manchester classique et le Manchester différentiel codent-ils les bits 0 et 1 en milieu de bit ? Que change une inversion des fils ?",
+    "answerable": true,
+    "expected_answer": "En Manchester classique, la transition est montante pour 0 et descendante pour 1. Inverser les fils inverse cette lecture. En différentiel, 0 conserve le sens de la transition précédente et 1 l’inverse. Cette comparaison résout le problème d’inversion des fils.",
+    "expected_concepts": [
+      "0 montant et 1 descendant",
+      "sens conservé pour 0 et inversé pour 1",
+      "inversion des conducteurs"
+    ],
+    "relevant_chunk_ids": [
+      "08765c25-9e21-5b27-9b36-280acd854071",
+      "08686f1b-3374-5802-9ae9-0251f27abff3"
+    ],
+    "evidence": {
+      "08765c25-9e21-5b27-9b36-280acd854071": {
+        "source_file": "lecture2-les-techniques-de-transmission.pdf",
+        "page_start": 5,
+        "page_end": 7,
+        "pdf_pages": [
+          5,
+          6
+        ],
+        "anchor": "transition est croissante"
+      },
+      "08686f1b-3374-5802-9ae9-0251f27abff3": {
+        "source_file": "lecture2-les-techniques-de-transmission.pdf",
+        "page_start": 7,
+        "page_end": 8,
+        "pdf_pages": [
+          7
+        ],
+        "anchor": "Si le bit à coder vaut zéro"
+      }
+    },
+    "grading_rationale": "Appliquer les conventions du cours et expliquer pourquoi la comparaison à la transition précédente résiste à l’inversion."
+  },
+  {
+    "id": "q039",
+    "split": "heldout",
+    "language": "en",
+    "category": "comparison",
+    "course": "communication-numerique",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "What causes white noise and impulsive noise in the digital communications lecture?",
+    "answerable": true,
+    "expected_answer": "White noise comes from the thermal agitation of electrons. Impulsive noise comes from electromagnetic interference.",
+    "expected_concepts": [
+      "thermal agitation of electrons",
+      "electromagnetic interference"
+    ],
+    "relevant_chunk_ids": [
+      "09233387-b7f7-58e4-8ebb-5c09013456e8"
+    ],
+    "evidence": {
+      "09233387-b7f7-58e4-8ebb-5c09013456e8": {
+        "source_file": "lecture2-les-techniques-de-transmission.pdf",
+        "page_start": 19,
+        "page_end": 19,
+        "pdf_pages": [
+          19
+        ],
+        "anchor": "agitation thermique des électrons"
+      }
+    },
+    "grading_rationale": "Match each noise type to its physical origin."
+  },
+  {
+    "id": "q040",
+    "split": "heldout",
+    "language": "fr",
+    "category": "application",
+    "course": "communication-numerique",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Quelles inégalités relient la distance de Hamming aux capacités de détection et de correction ? Applique-les à une distance de 3.",
+    "answerable": true,
+    "expected_answer": "Pour détecter jusqu’à e erreurs, il faut dH ≥ 1 + e. Pour en corriger jusqu’à e, il faut dH ≥ 1 + 2e. À distance 3, on peut donc détecter deux erreurs ou en corriger une.",
+    "expected_concepts": [
+      "dH ≥ 1 + e",
+      "dH ≥ 1 + 2e",
+      "deux erreurs détectables",
+      "une erreur corrigeable"
+    ],
+    "relevant_chunk_ids": [
+      "1fbc36c8-9643-5c01-9302-81034ec0b23b",
+      "38e97836-a8b0-51fe-90a8-8d1ce62797e4"
+    ],
+    "evidence": {
+      "1fbc36c8-9643-5c01-9302-81034ec0b23b": {
+        "source_file": "lecture3-protection-contre-les-erreurs-de-transmission.pdf",
+        "page_start": 8,
+        "page_end": 8,
+        "pdf_pages": [
+          8
+        ],
+        "anchor": "configurations erronées"
+      },
+      "38e97836-a8b0-51fe-90a8-8d1ce62797e4": {
+        "source_file": "lecture3-protection-contre-les-erreurs-de-transmission.pdf",
+        "page_start": 8,
+        "page_end": 8,
+        "pdf_pages": [
+          8
+        ],
+        "anchor": "La capacité de correction est égal"
+      }
+    },
+    "grading_rationale": "Exiger à la fois les deux bornes et leur application numérique."
+  },
+  {
+    "id": "q041",
+    "split": "heldout",
+    "language": "fr",
+    "category": "mechanism",
+    "course": "communication-numerique",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Comment construit-on un mot à parité paire à partir de k bits et quelles erreurs échappent à ce contrôle ?",
+    "answerable": true,
+    "expected_answer": "On ajoute un bit pour obtenir un mot de k + 1 bits dont le poids de Hamming est pair. Un nombre impair d’erreurs est détecté, un nombre pair passe inaperçu.",
+    "expected_concepts": [
+      "bit de parité",
+      "poids de Hamming pair",
+      "erreurs impaires détectées",
+      "erreurs paires non détectées"
+    ],
+    "relevant_chunk_ids": [
+      "bd9258f5-2c3b-5c02-b33c-07ed7b34a0b3"
+    ],
+    "evidence": {
+      "bd9258f5-2c3b-5c02-b33c-07ed7b34a0b3": {
+        "source_file": "lecture3-protection-contre-les-erreurs-de-transmission.pdf",
+        "page_start": 9,
+        "page_end": 9,
+        "pdf_pages": [
+          9
+        ],
+        "anchor": "détecter toutes les erreurs en nombre impair"
+      }
+    },
+    "grading_rationale": "Distinguer la parité choisie pour le mot et la parité du nombre d’erreurs."
+  },
+  {
+    "id": "q042",
+    "split": "heldout",
+    "language": "fr",
+    "category": "comparison",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "En Java, quelle différence y a-t-il entre déclarer une méthode final et déclarer toute sa classe final ?",
+    "answerable": true,
+    "expected_answer": "Une méthode final ne peut pas être redéfinie dans les sous-classes. Une classe final ne peut pas être dérivée et ses méthodes sont implicitement finales.",
+    "expected_concepts": [
+      "interdiction de redéfinition",
+      "interdiction d’héritage",
+      "méthodes implicitement finales"
+    ],
+    "relevant_chunk_ids": [
+      "a3161d7e-f0c4-5da5-9fc2-c86e804658ed",
+      "2de84e0f-d146-592f-ba3c-3eee9c0c2719"
+    ],
+    "evidence": {
+      "a3161d7e-f0c4-5da5-9fc2-c86e804658ed": {
+        "source_file": "lecture4-part1-héritage-et-polymorphisme.pdf",
+        "page_start": 24,
+        "page_end": 24,
+        "pdf_pages": [
+          24
+        ],
+        "anchor": "modificateur final"
+      },
+      "2de84e0f-d146-592f-ba3c-3eee9c0c2719": {
+        "source_file": "lecture4-part1-héritage-et-polymorphisme.pdf",
+        "page_start": 24,
+        "page_end": 24,
+        "pdf_pages": [
+          24
+        ],
+        "anchor": "implicitement finales"
+      }
+    },
+    "grading_rationale": "Distinguer la portée des deux interdictions."
+  },
+  {
+    "id": "q043",
+    "split": "heldout",
+    "language": "en",
+    "category": "application",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "In the Java division-by-zero example, how do getMessage(), toString() and printStackTrace() differ?",
+    "answerable": true,
+    "expected_answer": "getMessage() returns just “/ by zero”. toString() includes the type java.lang.ArithmeticException and the message. printStackTrace() prints the exception trace including the call locations.",
+    "expected_concepts": [
+      "message only",
+      "exception type and message",
+      "stack trace"
+    ],
+    "relevant_chunk_ids": [
+      "7075018a-76e2-58a3-ad20-c925de091418"
+    ],
+    "evidence": {
+      "7075018a-76e2-58a3-ad20-c925de091418": {
+        "source_file": "lecture5-les-exceptions.pdf",
+        "page_start": 9,
+        "page_end": 9,
+        "pdf_pages": [
+          9
+        ],
+        "anchor": "java.lang.ArithmeticException"
+      }
+    },
+    "grading_rationale": "Require the distinction between the returned strings and the printed trace."
+  },
+  {
+    "id": "q044",
+    "split": "heldout",
+    "language": "fr",
+    "category": "comparison",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "En JDBC, que renvoient executeUpdate() pour un DELETE et executeQuery() pour une lecture ? Comment parcourir le résultat de la lecture ?",
+    "answerable": true,
+    "expected_answer": "executeUpdate() renvoie le nombre de lignes supprimées. executeQuery() renvoie un ResultSet. On appelle next() en boucle pour avancer tant qu’il renvoie true. Il renvoie false quand il n’y a plus de ligne.",
+    "expected_concepts": [
+      "nombre de lignes supprimées",
+      "ResultSet",
+      "next() et fin du parcours"
+    ],
+    "relevant_chunk_ids": [
+      "09a4c14a-86b3-5b4a-9ae3-71b46f95b036",
+      "6750fce4-6d0a-5708-866a-8073eed28350"
+    ],
+    "evidence": {
+      "09a4c14a-86b3-5b4a-9ae3-71b46f95b036": {
+        "source_file": "lecture8-accès-au-bd-avec-jdbc.pdf",
+        "page_start": 8,
+        "page_end": 9,
+        "pdf_pages": [
+          8
+        ],
+        "anchor": "nombre de lignes insérées"
+      },
+      "6750fce4-6d0a-5708-866a-8073eed28350": {
+        "source_file": "lecture8-accès-au-bd-avec-jdbc.pdf",
+        "page_start": 14,
+        "page_end": 15,
+        "pdf_pages": [
+          14
+        ],
+        "anchor": "passer d'une ligne à l'autre"
+      }
+    },
+    "grading_rationale": "Vérifier les deux valeurs de retour et le critère de fin de la boucle."
+  },
+  {
+    "id": "q045",
+    "split": "heldout",
+    "language": "fr",
+    "category": "application",
+    "course": "java",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Un virement JDBC débite un compte mais le crédit échoue. Comment configurer la connexion et terminer la transaction pour éviter un débit isolé ?",
+    "answerable": true,
+    "expected_answer": "Désactiver l’auto-commit actif par défaut avec setAutoCommit(false). Valider par commit() si les deux opérations réussissent. En cas d’échec du crédit, annuler la transaction avec rollback().",
+    "expected_concepts": [
+      "setAutoCommit(false)",
+      "commit si succès complet",
+      "rollback en cas d’échec"
+    ],
+    "relevant_chunk_ids": [
+      "097ca205-f45c-5f3d-8861-eeb0ecbe958e"
+    ],
+    "evidence": {
+      "097ca205-f45c-5f3d-8861-eeb0ecbe958e": {
+        "source_file": "lecture8-accès-au-bd-avec-jdbc.pdf",
+        "page_start": 17,
+        "page_end": 17,
+        "pdf_pages": [
+          17
+        ],
+        "anchor": "transfert d'argent"
+      }
+    },
+    "grading_rationale": "Relier le mode par défaut et les deux issues de la transaction au cas du virement."
+  },
+  {
+    "id": "q046",
+    "split": "heldout",
+    "language": "en",
+    "category": "comparison",
+    "course": "microprocesseur",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "How does memory access time differ from cycle time? Which can be shorter?",
+    "answerable": true,
+    "expected_answer": "Access time runs from a read request until the first information is available. Cycle time is the minimum interval between successive read or write requests. Access time may be shorter than or equal to cycle time.",
+    "expected_concepts": [
+      "read to first data",
+      "minimum interval between requests",
+      "cycle time ≥ access time"
+    ],
+    "relevant_chunk_ids": [
+      "f9e2a38a-2bb8-5003-817c-00f4acb076f7"
+    ],
+    "evidence": {
+      "f9e2a38a-2bb8-5003-817c-00f4acb076f7": {
+        "source_file": "lecture2-memoire.pdf",
+        "page_start": 7,
+        "page_end": 7,
+        "pdf_pages": [
+          7
+        ],
+        "anchor": "deux demandes successives"
+      }
+    },
+    "grading_rationale": "Require both timing definitions and the direction of the inequality."
+  },
+  {
+    "id": "q047",
+    "split": "heldout",
+    "language": "fr",
+    "category": "definition",
+    "course": "microprocesseur",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Quels sont les quatre registres de segment du 8086, quelle est leur largeur et que désignent-ils en mémoire ?",
+    "answerable": true,
+    "expected_answer": "CS (code), DS (données), ES (segment supplémentaire) et SS (pile) font chacun 16 bits. Chacun pointe vers le début d’un segment de 64 Ko.",
+    "expected_concepts": [
+      "CS, DS, ES, SS",
+      "16 bits",
+      "début d’un segment de 64 Ko"
+    ],
+    "relevant_chunk_ids": [
+      "232d4488-a6ef-5073-9c0f-a05dd1493ab7"
+    ],
+    "evidence": {
+      "232d4488-a6ef-5073-9c0f-a05dd1493ab7": {
+        "source_file": "lecture5-les-signaux.pdf",
+        "page_start": 15,
+        "page_end": 15,
+        "pdf_pages": [
+          15
+        ],
+        "anchor": "Code Segment"
+      }
+    },
+    "grading_rationale": "Distinguer la largeur des registres de la taille des segments."
+  },
+  {
+    "id": "q048",
+    "split": "heldout",
+    "language": "fr",
+    "category": "application",
+    "course": "microprocesseur",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Après une coupure d’alimentation, une mémoire conserve son contenu et une autre le perd. Comment les classe-t-on selon leur volatilité ?",
+    "answerable": true,
+    "expected_answer": "La première est non volatile, aussi appelée permanente ou stable. La seconde est volatile car elle perd ses informations sans alimentation.",
+    "expected_concepts": [
+      "non volatile et conservation",
+      "volatile et perte"
+    ],
+    "relevant_chunk_ids": [
+      "498b0b08-0f55-5b1c-bebd-d40778627882"
+    ],
+    "evidence": {
+      "498b0b08-0f55-5b1c-bebd-d40778627882": {
+        "source_file": "lecture2-memoire.pdf",
+        "page_start": 6,
+        "page_end": 7,
+        "pdf_pages": [
+          6
+        ],
+        "anchor": "mémoire permanente ou stable"
+      }
+    },
+    "grading_rationale": "Associer chaque comportement au bon type de mémoire."
+  },
+  {
+    "id": "q049",
+    "split": "heldout",
+    "language": "fr",
+    "category": "mechanism",
+    "course": "microprocesseur",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Dans une mémoire entrelacée, où place-t-on les adresses consécutives et à quoi servent les bits de poids faible et fort ?",
+    "answerable": true,
+    "expected_answer": "Les adresses consécutives sont réparties entre des blocs différents. Les bits de poids faible sélectionnent le bloc et les bits de poids fort sélectionnent le mot dans ce bloc.",
+    "expected_concepts": [
+      "blocs différents",
+      "poids faible pour le bloc",
+      "poids fort pour le mot"
+    ],
+    "relevant_chunk_ids": [
+      "ea0f90ef-bb25-53b3-8920-d808a2f50922"
+    ],
+    "evidence": {
+      "ea0f90ef-bb25-53b3-8920-d808a2f50922": {
+        "source_file": "lecture2-memoire.pdf",
+        "page_start": 22,
+        "page_end": 23,
+        "pdf_pages": [
+          22,
+          23
+        ],
+        "anchor": "degré d'entrelacement"
+      }
+    },
+    "grading_rationale": "Exiger la répartition et les deux rôles dans l’adressage."
+  },
+  {
+    "id": "q050",
+    "split": "heldout",
+    "language": "en",
+    "category": "comparison",
+    "course": "reseaux-sans-fils",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "How does a Wi-Fi station discover an access point in active versus passive scanning?",
+    "answerable": true,
+    "expected_answer": "In active scanning the station sends a probe request on each physical channel and waits for a probe response. In passive scanning it listens for periodic broadcast beacons from access points.",
+    "expected_concepts": [
+      "probe request per channel",
+      "probe response",
+      "listen for beacons"
+    ],
+    "relevant_chunk_ids": [
+      "6dc865b4-f50d-55b8-901c-85a682100f95"
+    ],
+    "evidence": {
+      "6dc865b4-f50d-55b8-901c-85a682100f95": {
+        "source_file": "lecture2-norme-ieee-802.pdf",
+        "page_start": 9,
+        "page_end": 9,
+        "pdf_pages": [
+          9
+        ],
+        "anchor": "passive scanning"
+      }
+    },
+    "grading_rationale": "Identify who initiates discovery in each mode and the frames involved."
+  },
+  {
+    "id": "q051",
+    "split": "heldout",
+    "language": "fr",
+    "category": "mechanism",
+    "course": "reseaux-sans-fils",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "Dans la phase sans contention du mode PCF, comment le point d’accès interroge-t-il les stations et que fait-il si une station n’a rien à envoyer ni à acquitter ?",
+    "answerable": true,
+    "expected_answer": "Le point d’accès interroge les stations une par une avec une trame CF-Poll. La station sans données ni acquittement à transmettre reste silencieuse. Le point d’accès attend un PIFS puis passe à la suivante.",
+    "expected_concepts": [
+      "interrogation par CF-Poll",
+      "silence",
+      "attente PIFS puis station suivante"
+    ],
+    "relevant_chunk_ids": [
+      "76481241-4425-5111-9114-27efc3f1c1c8"
+    ],
+    "evidence": {
+      "76481241-4425-5111-9114-27efc3f1c1c8": {
+        "source_file": "lecture2-norme-ieee-802.pdf",
+        "page_start": 7,
+        "page_end": 7,
+        "pdf_pages": [
+          7
+        ],
+        "anchor": "attend un PIFS"
+      }
+    },
+    "grading_rationale": "Vérifier la séquence précise après une interrogation sans réponse."
+  },
+  {
+    "id": "q052",
+    "split": "heldout",
+    "language": "fr",
+    "category": "explanation",
+    "course": "reseaux-sans-fils",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "Pourquoi le cours sur les réseaux sans fil utilise-t-il des modèles approximatifs pour la puissance reçue ? Quel effet supplémentaire intervient en mobilité ?",
+    "answerable": true,
+    "expected_answer": "La propagation subit notamment l’atténuation, les réflexions et les trajets multiples. La puissance dépend du relief et des obstacles, ce qui complique le calcul exact. La mobilité ajoute l’effet Doppler.",
+    "expected_concepts": [
+      "perturbations de propagation",
+      "relief et obstacles",
+      "effet Doppler"
+    ],
+    "relevant_chunk_ids": [
+      "3e7cd6fa-2e2d-51ea-8677-5a091577858c"
+    ],
+    "evidence": {
+      "3e7cd6fa-2e2d-51ea-8677-5a091577858c": {
+        "source_file": "lecture1-wifi.pdf",
+        "page_start": 12,
+        "page_end": 13,
+        "pdf_pages": [
+          12
+        ],
+        "anchor": "effet Doppler"
+      }
+    },
+    "grading_rationale": "Relier la complexité du calcul à l’environnement et préciser l’effet de la mobilité."
+  },
+  {
+    "id": "q053",
+    "split": "heldout",
+    "language": "fr",
+    "category": "application",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "En XPath, quelles fonctions permettent de tester si une chaîne contient un motif et de récupérer les parties avant et après ce motif ?",
+    "answerable": true,
+    "expected_answer": "contains() teste la présence du motif. substring-before() renvoie la partie qui précède le motif et substring-after() celle qui le suit.",
+    "expected_concepts": [
+      "contains",
+      "substring-before",
+      "substring-after"
+    ],
+    "relevant_chunk_ids": [
+      "65accbe8-6ab9-5e09-ae40-73c611312f64"
+    ],
+    "evidence": {
+      "65accbe8-6ab9-5e09-ae40-73c611312f64": {
+        "source_file": "lecture4-xpath.pdf",
+        "page_start": 25,
+        "page_end": 25,
+        "pdf_pages": [
+          25
+        ],
+        "anchor": "substring-before"
+      }
+    },
+    "grading_rationale": "Associer chaque opération à la fonction XPath indiquée dans la liste du cours."
+  },
+  {
+    "id": "q054",
+    "split": "heldout",
+    "language": "en",
+    "category": "application",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "According to the XSLT lecture, which template runs when two templates match the same node with equal priority?",
+    "answerable": true,
+    "expected_answer": "The last of the matching templates in stylesheet order is applied.",
+    "expected_concepts": [
+      "equal priority",
+      "last matching template in stylesheet order"
+    ],
+    "relevant_chunk_ids": [
+      "09bc5505-d11b-54c4-a83b-37374fc0256d"
+    ],
+    "evidence": {
+      "09bc5505-d11b-54c4-a83b-37374fc0256d": {
+        "source_file": "lecture5-xslt.pdf",
+        "page_start": 20,
+        "page_end": 20,
+        "pdf_pages": [
+          20
+        ],
+        "anchor": "dernier gabarit de la feuille"
+      }
+    },
+    "grading_rationale": "The tie must be resolved using stylesheet order under the lecture’s rule."
+  },
+  {
+    "id": "q055",
+    "split": "heldout",
+    "language": "fr",
+    "category": "comparison",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "Dans une DTD, comment distingue-t-on un attribut facultatif sans valeur par défaut, un attribut obligatoire et un attribut à valeur fixe ?",
+    "answerable": true,
+    "expected_answer": "On utilise #IMPLIED pour l’attribut facultatif sans valeur par défaut, #REQUIRED pour l’attribut obligatoire et #FIXED suivi de la valeur imposée pour l’attribut fixe.",
+    "expected_concepts": [
+      "#IMPLIED",
+      "#REQUIRED",
+      "#FIXED avec valeur"
+    ],
+    "relevant_chunk_ids": [
+      "ddcaf509-a785-59cf-a723-bcb997f3e9a4"
+    ],
+    "evidence": {
+      "ddcaf509-a785-59cf-a723-bcb997f3e9a4": {
+        "source_file": "lecture1-xml.pdf",
+        "page_start": 32,
+        "page_end": 32,
+        "pdf_pages": [
+          32
+        ],
+        "anchor": "optionnel sans valeur par défaut"
+      }
+    },
+    "grading_rationale": "Associer chaque mot-clé à la bonne contrainte."
+  },
+  {
+    "id": "q056",
+    "split": "heldout",
+    "language": "fr",
+    "category": "explanation",
+    "course": "xml",
+    "study_year": "1dni",
+    "semester": "S2",
+    "metadata_filter": null,
+    "question": "Pourquoi utiliser des espaces de noms lorsqu’on mélange des sources XML ? Dans le cours, pourquoi dil:produit et lim:produit désignent-ils le même élément ?",
+    "answerable": true,
+    "expected_answer": "Les espaces de noms évitent les ambiguïtés entre noms identiques de sources différentes. Dans l’exemple, les deux préfixes renvoient au même espace de noms et le nom local est produit dans les deux cas.",
+    "expected_concepts": [
+      "conflits de noms",
+      "même espace de noms",
+      "même nom local malgré les préfixes"
+    ],
+    "relevant_chunk_ids": [
+      "dd8b99e8-9934-5a24-a3f9-3eb01c1174f3",
+      "ff8ae573-a4a5-537b-ad1e-6bc38b0a452d"
+    ],
+    "evidence": {
+      "dd8b99e8-9934-5a24-a3f9-3eb01c1174f3": {
+        "source_file": "lecture1-xml.pdf",
+        "page_start": 24,
+        "page_end": 24,
+        "pdf_pages": [
+          24
+        ],
+        "anchor": "mélange deux textes XML"
+      },
+      "ff8ae573-a4a5-537b-ad1e-6bc38b0a452d": {
+        "source_file": "lecture1-xml.pdf",
+        "page_start": 25,
+        "page_end": 25,
+        "pdf_pages": [
+          25
+        ],
+        "anchor": "lim:produit"
+      }
+    },
+    "grading_rationale": "Relier le problème de mélange des sources à l’exemple des deux préfixes."
+  },
+  {
+    "id": "q057",
+    "split": "heldout",
+    "language": "fr",
+    "category": "comparison",
+    "course": "semiconducteur",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Pourquoi le phosphore est-il donneur dans le silicium de type N alors que le bore est accepteur dans le type P ?",
+    "answerable": true,
+    "expected_answer": "Le phosphore a cinq électrons de valence. Quatre participent aux liaisons et le cinquième est libre. Le bore n’en a que trois et capte un électron voisin pour compléter ses liaisons, laissant un trou.",
+    "expected_concepts": [
+      "phosphore pentavalent",
+      "électron libre",
+      "bore trivalent",
+      "capture et création d’un trou"
+    ],
+    "relevant_chunk_ids": [
+      "d43306ac-b9cf-55d6-942f-6cc64511fe54",
+      "b6666537-c9e5-5d85-8876-25ff38ee3a7d"
+    ],
+    "evidence": {
+      "d43306ac-b9cf-55d6-942f-6cc64511fe54": {
+        "source_file": "lecture1-semiconducteur.pdf",
+        "page_start": 15,
+        "page_end": 16,
+        "pdf_pages": [
+          15
+        ],
+        "anchor": "cinquième électron"
+      },
+      "b6666537-c9e5-5d85-8876-25ff38ee3a7d": {
+        "source_file": "lecture1-semiconducteur.pdf",
+        "page_start": 16,
+        "page_end": 16,
+        "pdf_pages": [
+          16
+        ],
+        "anchor": "atome accepteur"
+      }
+    },
+    "grading_rationale": "Expliquer le mécanisme des deux dopages à partir du nombre d’électrons."
+  },
+  {
+    "id": "q058",
+    "split": "heldout",
+    "language": "en",
+    "category": "comparison",
+    "course": "semiconducteur",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "How do forward and reverse bias of a PN junction differ in terminal connections and effect on the potential barrier?",
+    "answerable": true,
+    "expected_answer": "Forward bias connects positive to P and negative to N. The external field opposes the internal field and lowers the barrier. Reverse bias connects positive to N and negative to P. The fields add and the barrier rises.",
+    "expected_concepts": [
+      "forward positive to P",
+      "barrier decreases",
+      "reverse positive to N",
+      "barrier increases"
+    ],
+    "relevant_chunk_ids": [
+      "c75be762-a863-5cf2-94d0-d8b0216eaa11",
+      "d26bc022-9364-5487-a3c8-5d071718eb52"
+    ],
+    "evidence": {
+      "c75be762-a863-5cf2-94d0-d8b0216eaa11": {
+        "source_file": "lecture1-semiconducteur.pdf",
+        "page_start": 40,
+        "page_end": 41,
+        "pdf_pages": [
+          41
+        ],
+        "anchor": "barrière de potentiel diminue"
+      },
+      "d26bc022-9364-5487-a3c8-5d071718eb52": {
+        "source_file": "lecture1-semiconducteur.pdf",
+        "page_start": 41,
+        "page_end": 43,
+        "pdf_pages": [
+          42
+        ],
+        "anchor": "barrière de potentiel augmente"
+      }
+    },
+    "grading_rationale": "Check both polarities and the direction of each barrier change."
+  },
+  {
+    "id": "q059",
+    "split": "heldout",
+    "language": "fr",
+    "category": "comparison",
+    "course": "semiconducteur",
+    "study_year": "1dni",
+    "semester": "S1",
+    "metadata_filter": null,
+    "question": "Comment sont empilées les trois couches d’un transistor bipolaire NPN et d’un PNP, et quels porteurs le cours met-il en avant pour chacun ?",
+    "answerable": true,
+    "expected_answer": "Les couches du NPN sont dopées N, P puis N et les porteurs mis en avant sont les électrons. Pour le PNP, les couches sont P, N puis P et les porteurs sont les trous.",
+    "expected_concepts": [
+      "N-P-N et électrons",
+      "P-N-P et trous"
+    ],
+    "relevant_chunk_ids": [
+      "1ffe01e5-09dd-5f9f-8222-e08b19d6802e"
+    ],
+    "evidence": {
+      "1ffe01e5-09dd-5f9f-8222-e08b19d6802e": {
+        "source_file": "lecture1-semiconducteur.pdf",
+        "page_start": 59,
+        "page_end": 60,
+        "pdf_pages": [
+          59
+        ],
+        "anchor": "porteurs de charges"
+      }
+    },
+    "grading_rationale": "Associer la succession des couches et le type de porteur pour chaque transistor."
   }
 ]

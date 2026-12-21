@@ -2,7 +2,7 @@
 
 Study Assistant answers questions about engineering courses in French and English. Ask a question, follow up in the same chat, and expand the cited sources to check the lecture, section and PDF pages behind an answer.
 
-[Run locally](#run-locally) · [How it works](#how-it-works) · [API](#api) · [Performance](#performance) · [Evaluation](#evaluation)
+[Run locally](#run-locally) · [How it works](#how-it-works) · [API](#api) · [Performance](#performance) · [Retrieval benchmark](#retrieval-benchmark) · [Evaluation](#evaluation)
 
 ![Study Assistant welcome screen with six editable questions and a bilingual course chat](assets/study-chat.png)
 
@@ -229,40 +229,95 @@ If responses slow down, use `ollama ps` to check model residency and `nvidia-smi
 
 ## Evaluation
 
-The [30-question dataset](evaluation/questions.json) covers five subjects in French and English. It includes 19 answerable development questions, eight held-out answerable questions and three abstention cases. The [evaluation guide](evaluation/README.md) documents provenance, scoring, saved reports and prompt comparisons.
+The [52 questions](evaluation/questions.json) cover six subjects in French and English. We use them for three different checks.
 
-| Check | Dependencies | What it measures |
-| --- | --- | --- |
-| Offline tests | Development environment with pytest and Docling | Application behavior, prompt and context handling, dataset integrity |
-| Retrieval evaluation | Qdrant and cached embedding and reranking models | Hit and Recall at 1, 3, 5 and 10, plus MRR over ten results |
-| Answer evaluation | Retrieval dependencies, Ollama and a browser for PDF export | Retrieval stages, context, generated answers, citations and review flags |
+| Questions | What they tell us |
+| --- | --- |
+| **19 development questions** (`dev`) | We use these to find mistakes and try improvements. The team has already seen them while working on the assistant. |
+| **30 held-out test questions** (`heldout`) | We set these aside while choosing settings, then use them to check how well the assistant finds evidence for other questions. This run keeps the original eight and adds 22 new ones. |
+| **3 questions the courses cannot answer** | We check whether the assistant acknowledges the gap and avoids guessing or citing unrelated material. We score these separately. |
 
-Run from the repository root using the existing development environment. The two live evaluations run independently of Redis and the API.
+### When the course notes don't have the answer
+
+**The assistant correctly declined to answer all 3 questions and returned zero citations.** For example, the Wi-Fi notes discuss wireless networking but do not describe Wi-Fi 7 Multi-Link Operation.
+
+> **Student** · Quels modes de Multi-Link Operation (MLO) le cours présente-t-il pour le Wi-Fi 7 ?
+>
+> **Study Assistant** · Ce n'est pas dans vos documents fournis.
+
+That means “This isn't in the documents you provided.” The same reply appeared for Java `SequencedCollection` and XSLT `xsl:try` / `xsl:catch`, including the English question. This is a small check of the final replies (two development cases and one held-out case). It cannot tell us how often the assistant refuses a question it *could* answer. [Run this check locally](evaluation/README.md#does-the-assistant-say-when-the-material-is-missing).
+
+### Retrieval benchmark
+
+**21 December 2026 · [Pipeline version `3da5f14`](https://github.com/hadilbelhaj/study-assistant/commit/3da5f14d23ff622c888335858d7aee9c33891208)** — On the 30 held-out questions, reranking put a verified course passage first for **24 of 30 questions**, up from 22. The first five results contained **91.1%** of the expected evidence on average, up from 80.8%. These scores measure how well the assistant finds passages before it writes an answer.
+
+| Split | Ranking | Hit@1 | Recall@1 | Recall@3 | Recall@5 | Recall@8 | Recall@10 | MRR@10 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Development (19) | Hybrid | 0.895 | 0.719 | 0.886 | 0.982 | 1.000 | 1.000 | 0.939 |
+| Development (19) | Hybrid + reranking | 0.947 | 0.772 | 0.904 | 0.974 | 1.000 | 1.000 | 0.965 |
+| Held-out test (30) | Hybrid | 0.733 | 0.558 | 0.772 | 0.808 | 0.878 | 0.894 | 0.798 |
+| Held-out test (30) | Hybrid + reranking | 0.800 | 0.603 | 0.858 | 0.911 | 0.944 | 0.944 | 0.856 |
+
+At the application's **eight-passage cutoff**, reranking found every labeled passage for 19/19 development questions and **28/30 held-out questions**. Both gaps involved XSLT. The library example (q027) returned one of three labeled passages. The equal-priority template question (q054) missed its labeled passage even in the first ten results.
+
+<details>
+<summary>Compare dense, BM25, hybrid and reranked retrieval at five results</summary>
+
+| Split | Ranking | Hit@5 | Precision@5 | Recall@5 | nDCG@5 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Development | Dense | 1.000 | 0.284 | 0.974 | 0.925 |
+| Development | BM25 | 1.000 | 0.232 | 0.868 | 0.808 |
+| Development | Hybrid | 1.000 | 0.284 | 0.982 | 0.925 |
+| Development | Hybrid + reranking | 1.000 | 0.284 | 0.974 | 0.945 |
+| Held-out test | Dense | 0.900 | 0.267 | 0.861 | 0.812 |
+| Held-out test | BM25 | 0.733 | 0.180 | 0.636 | 0.604 |
+| Held-out test | Hybrid | 0.867 | 0.247 | 0.808 | 0.767 |
+| Held-out test | Hybrid + reranking | 0.933 | 0.287 | 0.911 | 0.848 |
+
+Precision@5 counts the share of five returned chunks with a positive label. nDCG@5 gives more credit to relevant chunks near the top. Labels cover known supporting passages and may omit other valid evidence, so an unlabeled chunk may still be useful.
+
+</details>
+
+#### Dataset and scoring
+
+Retrieval scoring uses only the 49 answerable questions. The development group has 28 labeled passages (chunks) and the held-out group has 47. They share some lectures but no labeled chunk IDs. See the [evaluation guide](evaluation/README.md) for source pages and grading criteria.
+
+- **Scoring.** Each question has equal weight. Hit@K measures whether any labeled chunk appears in the first K results. Recall@K measures the fraction of that question's labels recovered. MRR@10 averages the reciprocal rank of the first labeled chunk, scoring zero for a miss. Matches require exact chunk IDs.
+- **Index.** All 75 labeled IDs, texts, source filenames and page ranges matched the 1,134-chunk Qdrant collection `course_chunks`. The corpus ID hash matched the evaluation guide. The retired 29-row benchmark used duplicate questions and outdated labels, so its scores are excluded.
+- **Ranking.** Each stage used the original question without metadata filters or chat history. Qdrant fused dense and BM25 rankings using reciprocal rank fusion (RRF). The [reranker](src/rag_study_assistant/reranker.py) scored up to 32 candidates and combined their one-based ranks using `1/(60 + hybrid_rank) + 1/(60 + reranker_rank)`.
+- **Models.** Both splits used the same cached CUDA models, `Qwen/Qwen3-Embedding-0.6B` (revision `97b0c61`) and `Qwen/Qwen3-Reranker-0.6B` (revision `e61197e`).
+
+### Reproduce the retrieval benchmark
+
+Run from the repository root with the existing Python environment, local Qdrant collection and cached models. The [retrieval evaluator](evaluation/evaluate_retrieval.py) prints hybrid and reranked results at 1, 3, 5 and 10. It runs independently of Ollama, Redis and the API. Use development questions for tuning and reserve held-out questions for a frozen pipeline.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m ruff check src tests
+$env:HF_HUB_OFFLINE = "1"
+$env:QDRANT_URL = "http://127.0.0.1:6333"
+.\.venv\Scripts\python.exe -m evaluation.evaluate_retrieval --split dev
+.\.venv\Scripts\python.exe -m evaluation.evaluate_retrieval --split heldout
 ```
+
+The benchmark run also recorded the top ten chunk IDs for each ranking. Recall@8 uses the first eight IDs. The supplemental comparison uses the standalone dense and BM25 queries and [scoring functions](evaluation/evaluate_answers.py) from the answer evaluator. These extra metrics are computed separately from the standard console summary.
+
+### Answer quality
+
+The [answer evaluator](evaluation/evaluate_answers.py) runs the 19 answerable development cases through retrieval, context assembly, generation and citation checks. It also requires local Ollama and a browser for PDF export.
 
 ```powershell
 $env:HF_HUB_OFFLINE = "1"
 $env:QDRANT_URL = "http://127.0.0.1:6333"
 $env:OLLAMA_HOST = "http://127.0.0.1:11434"
-.\.venv\Scripts\python.exe -m evaluation.evaluate_retrieval --split dev
 .\.venv\Scripts\python.exe -m evaluation.evaluate_answers --run gpu-dev
 ```
 
 The answer benchmark writes `results.json`, `checks.json` and HTML/PDF reports under `evaluation/runs/gpu-dev/`. Use a new run name for an independent benchmark. Keep reports local because they contain course excerpts. The same model generates and reviews answers, so treat automatic grades as prompts for manual review.
 
-<details>
-<summary>Historical retrieval results on the retired 29-row dataset</summary>
+### Offline checks
 
-The older set contained duplicates and stale chunk labels. Its results document the migration from FAISS to Qdrant and are unsuitable as a baseline for the current dataset.
+Run the tests and lint checks in the development environment with pytest, Docling and Ruff installed.
 
-| Earlier pipeline | Hit@1 | Recall@1 | Recall@5 | MRR |
-| --- | ---: | ---: | ---: | ---: |
-| Qdrant hybrid | 0.655 | 0.517 | 0.724 | 0.690 |
-| Qdrant hybrid with reranking | 0.724 | 0.569 | 0.724 | 0.724 |
-| FAISS and BM25 with reranking | 0.724 | 0.569 | 0.724 | 0.724 |
-
-</details>
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check src tests
+```

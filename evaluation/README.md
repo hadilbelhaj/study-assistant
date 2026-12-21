@@ -1,20 +1,21 @@
 # Course evaluation set
 
-[questions.json](questions.json) contains 30 distinct questions in French (23) and English
-(7). The five subjects are Java (9), digital communications (7), XML including XPath
-and XSLT (7), wireless networks (5) and microprocessors (2). Thirteen questions have
-multiple relevant chunks.
+[questions.json](questions.json) contains 52 questions in French (39) and English (13).
+They cover Java (13), digital communications (11), XML including XPath and XSLT (11),
+wireless networks (8), microprocessors (6) and semiconductors (3). Twenty questions
+have multiple labeled passages.
 
-| Split | Retrieval and generation | Abstention only | Total |
+| Question group | Answerable | Missing evidence | Total |
 | --- | ---: | ---: | ---: |
-| dev | 19 | 2 | 21 |
-| heldout | 8 | 1 | 9 |
+| Development (`dev`) | 19 | 2 | 21 |
+| Held-out test (`heldout`) | 30 | 1 | 31 |
 
-Use development cases for debugging. Reserve the held-out split for a frozen candidate.
-The splits share some lectures but no labeled chunk IDs. This is a question-level split,
-not a test of generalization to unseen documents. Cases from the earlier live experiments
-are in development. The labels are human-readable reference judgments, not exhaustive
-annotations of all possible supporting passages.
+Use the **development questions** to diagnose errors and improve the assistant.
+Keep the **held-out questions** out of those decisions. Run them after choosing the
+settings to check how well the same system works on other questions. The 30 answerable
+test questions include the eight previously scored and 22 additions (q038–q059).
+The groups share lectures but no labeled passage IDs. Other passages may also be useful.
+Score the three questions without course evidence separately.
 
 ## Run from the repository root in PowerShell
 
@@ -115,6 +116,24 @@ payloads or vectors under unchanged IDs are outside this check.
 This answerable-only run can reveal unnecessary refusals but cannot establish
 abstention performance on unanswerable cases.
 
+### Does the assistant say when the material is missing?
+
+Run the three questions that have no documented answer through `rag_query()` with
+local Qdrant, cached models and Ollama. Each starts without conversation history.
+
+```powershell
+$env:HF_HUB_OFFLINE = "1"
+$env:QDRANT_URL = "http://127.0.0.1:6333"
+$env:OLLAMA_HOST = "http://127.0.0.1:11434"
+.\.venv\Scripts\python.exe -m evaluation.evaluate_abstention
+```
+
+The script prints the actual reply and source count. A pass requires exactly
+“Ce n'est pas dans vos documents fournis.” after trimming whitespace and zero sources.
+This checks the final application response, including any cleanup. Review deviations
+manually because a paraphrase may still convey uncertainty correctly. This small check
+does not measure refusals on answerable questions.
+
 ### Retrieval only
 
 Offline checks use the existing environment. Without local processed files the corpus
@@ -130,6 +149,7 @@ models. It uses the existing RRF and reranking stages without Redis or Ollama.
 ```powershell
 $env:HF_HUB_OFFLINE = "1"
 .\.venv\Scripts\python.exe -m evaluation.evaluate_retrieval --split dev
+.\.venv\Scripts\python.exe -m evaluation.evaluate_retrieval --split heldout
 ```
 
 The default is dev. Use `--split heldout` only for final evaluation. The script computes
@@ -156,8 +176,9 @@ from retrieval denominators. Course, year and semester describe provenance. All
 
 ## Provenance and revision
 
-Verified on 2026-12-18 against 30 PDFs and 1,134 unique local chunks. All 46 labeled
-payloads matched the read-only Qdrant collection `course_chunks`. The SHA-256 of the
+Verified on 2026-12-21 against 30 PDFs and 1,134 unique local chunks. All 75 labeled
+IDs, texts, filenames and page ranges matched the read-only Qdrant collection
+`course_chunks`. The SHA-256 of the
 sorted chunk UUIDs joined by LF without a trailing LF was
 `d2e4869dad68b9e3dc94acb38a50cef44c8996da3a28a1933a551d43cfd28818`.
 
@@ -172,5 +193,8 @@ IDs q015–q021 were retired as duplicates of q008–q014. The remaining prompts
 edited for grounding and clarity, including a TDM-specific q001. q030 keeps the Java
 collections regression query. Its reference uses the implementation table and List
 examples because the page 3 diagram is absent from the processed lecture. q031–q034
-add XPath, XML and back-off cases. q035–q037 test abstention. Do not compare the
-revised evaluation directly to aggregates from the old 29-row file.
+add XPath, XML and back-off cases. q035–q037 test abstention. Their named terms were
+absent from processed chunks and searchable PDF text across 910 pages. The 22 new
+test questions add 29 labeled passages checked against the original PDF pages.
+The old 29-row scores are unsuitable for direct comparison because the questions
+and labels have changed.
