@@ -189,15 +189,24 @@ def test_failed_mail_or_store(client, db, mail, monkeypatch):
 def test_account_session_isolation(client, mail, monkeypatch):
     chat = MagicMock(return_value={"answer": "Hello"})
     monkeypatch.setattr(main, "rag_query", chat)
-    payload = {"message": "Hi"}
-    for email in [EMAIL, "other@example.org"]:
-        data = start(client, mail, email)
-        assert client.post("/auth/verify", json=data).status_code == 204
-        payload["conversation_id"] = client.post("/api/chat", json=payload).json()[
-            "conversation_id"
-        ]
-    first, second = [call.kwargs["conversation_id"] for call in chat.call_args_list]
-    assert first != second and first.endswith(payload["conversation_id"])
+    assert client.get("/api/conversations").status_code == 401
+    assert client.post("/auth/verify", json=start(client, mail)).status_code == 204
+    first = client.post("/api/chat", json={"message": "Hi"}).json()
+    chat_id = first["conversation_id"]
+    url = f"/api/conversations/{chat_id}"
+    data = start(client, mail, "other@example.org")
+    assert client.post("/auth/verify", json=data).status_code == 204
+    assert client.get("/api/conversations").json() == []
+    assert client.get(url).status_code == 404
+    headers = {"Content-Type": "application/json"}
+    assert client.delete(url, headers=headers).status_code == 404
+    payload = {"message": "Hi", "conversation_id": chat_id}
+    assert client.post("/api/chat", json=payload).status_code == 404
+    payload["regenerate_message_id"] = first["message_id"]
+    assert client.post("/api/chat", json=payload).status_code == 404
+    assert chat.call_count == 1
+    assert client.post("/auth/sign-in", json=LOGIN).status_code == 204
+    assert len(client.get(url).json()) == 2
 
 
 def test_login_limit_and_unknown_account(client, db, monkeypatch):
@@ -223,3 +232,54 @@ def test_password_change_invalidates_session(client, mail):
     with database.connect(main.app.state.database_path) as sql:
         sql.execute("UPDATE users SET password_hash='changed'")
     assert client.get("/app.js").status_code == 401
+
+
+def test_reopen_continue_regenerate_and_delete(client, mail, monkeypatch):
+    from rag_study_assistant import rag
+
+    source = {"id": "S1", "page_start": 3, "chunk_ids": ["a", "b"], "text": "private excerpt"}
+    rewrite = MagicMock(return_value="Standalone")
+    generate = MagicMock(return_value={"answer": "Réponse [S1]", "sources": [source]})
+    monkeypatch.setattr(rag, "rewrite_query", rewrite)
+    monkeypatch.setattr(rag, "detect_smalltalk", lambda text: None)
+    monkeypatch.setattr(rag, "generate", generate)
+    monkeypatch.setattr(rag, "retrieve", MagicMock(return_value=[]))
+    client.post("/auth/verify", json=start(client, mail))
+    first = client.post("/api/chat", json={"message": "Les réseaux ?"}).json()
+    chat_id = first["conversation_id"]
+    url = f"/api/conversations/{chat_id}"
+    client.post("/auth/logout", json={})
+    assert client.get(url).status_code == 401
+    assert client.post("/auth/sign-in", json=LOGIN).status_code == 204
+    listing = client.get("/api/conversations")
+    assert "no-store" in listing.headers["cache-control"]
+    assert listing.json()[0]["title"] == "Les réseaux ?"
+    messages = client.get(url).json()
+    assert [m["content"] for m in messages] == ["Les réseaux ?", "Réponse [S1]"]
+    assert messages[1]["sources"] == first["sources"]
+    assert messages[1]["sources"][0]["chunk_ids"] == ["a", "b"]
+    assert "text" not in messages[1]["sources"][0]
+    payload = {"message": "Et le débit ?", "conversation_id": chat_id}
+    second = client.post("/api/chat", json=payload).json()
+    expected = [{"role": m["role"], "content": m["content"]} for m in messages]
+    rewrite.assert_called_once_with(payload["message"], expected)
+    payload["regenerate_message_id"] = first["message_id"]
+    assert client.post("/api/chat", json=payload).status_code == 409
+    payload["regenerate_message_id"] = second["message_id"]
+    generate.return_value = {"answer": "Better answer"}
+    assert client.post("/api/chat", json=payload).status_code == 200
+    rewrite.assert_called_with(payload["message"], expected)
+    saved = client.get(url).json()
+    assert len(saved) == 4 and saved[-1]["content"] == "Better answer"
+    assert not saved[-1]["sources"]
+    assert client.delete(url, headers={"Content-Type": "application/json"}).status_code == 204
+    assert client.get(url).status_code == 404
+    assert client.get("/api/conversations").json() == []
+
+
+def test_inference_failure_never_saves_partial_turn(client, mail, monkeypatch):
+    chat = MagicMock(side_effect=RuntimeError("inference failed"))
+    monkeypatch.setattr(main, "rag_query", chat)
+    client.post("/auth/verify", json=start(client, mail))
+    assert client.post("/api/chat", json={"message": "Hi"}).status_code == 500
+    assert client.get("/api/conversations").json() == []

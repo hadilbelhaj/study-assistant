@@ -8,6 +8,7 @@ Study Assistant answers questions about engineering courses in French and Englis
 
 ## What's new
 
+- **Saved chats.** Registered users can reopen previous conversations from the sidebar, review cited pages and ask follow-ups from another device. Chats expire 30 days after creation and can be deleted earlier.
 - **Email-verified accounts.** Enable self-registration for a class test, then close registration while keeping password sign-in available. One-time invitations still work independently.
 - **Course chat.** The responsive welcome screen offers six editable questions across Java, wireless networks, XML and XPath, microprocessors, digital communications and semiconductors. Choose a question, edit it if needed, then press Enter. **New chat** starts a fresh conversation.
 - **GPU acceleration in Docker.** The API runs embedding and reranking on NVIDIA hardware with PyTorch `2.14.0+cu130`. Docker caches the CUDA and Python dependencies separately from application code, so editing the frontend can reuse those layers.
@@ -64,7 +65,7 @@ Open the HTTPS tunnel, select **Create account** and request a code. Keep that t
 
 - Codes expire after ten minutes or five failed attempts. A successful resend replaces the previous code. Reloading the form requires a new code.
 - Email requests have a 60-second cooldown per address and limits of five per address per hour, 40 total per hour and 150 total per day. Sign-in allows eight attempts per address and 60 total per minute.
-- SQLite stores the email, display name, salted scrypt password hash and verification timestamp. Redis holds temporary challenges and sessions. Sessions last up to eight hours. Chat history is still scoped to the current session.
+- SQLite stores the email, display name, salted scrypt password hash and verification timestamp. Redis holds temporary challenges and sessions. Sessions last up to eight hours. Signing out leaves saved account chats available on the next login.
 
 To close registration, run the following. Existing accounts can still sign in. A container restart preserves the setting. Recreating the API in a fresh shell uses the default unless you set it again.
 
@@ -72,6 +73,12 @@ To close registration, run the following. Existing accounts can still sign in. A
 $env:PUBLIC_SIGNUP = "0"
 docker compose up -d --no-build --no-deps --wait api
 ```
+
+### Return to a saved chat
+
+Sign in with the same account and open **Saved chats** in the sidebar. On a phone, tap the panel icon at the top left first. Choose a title to reopen the conversation. The refresh button updates the list after activity on another device. **New chat** starts a separate thread. Use the trash icon and confirm to permanently remove a chat.
+
+The first successful answer creates the chat using the first question as its title. The app saves complete turns and their citation metadata. Regenerating replaces the last answer. Follow-up rewriting uses up to ten recent messages. Older session-only Redis chats remain temporary and are not imported.
 
 ### Sign in by invitation
 
@@ -128,9 +135,7 @@ conversation has one owner and an expiry 30 days after creation. Messages can
 retain source metadata. Each answer can receive a positive or negative rating
 and an optional comment. Deleting a conversation cascades to its messages and feedback.
 
-The API stores verified accounts in SQLite. It does not yet
-copy chat history to SQLite or save feedback. Scheduled expiry
-will be connected when persistent chat history is enabled.
+SQLite stores account conversations in the existing application volume. Every read and write checks ownership and expiry. Expired chats become unavailable immediately. The API removes expired rows on startup and hourly while running. Feedback controls do not yet persist ratings.
 
 To check the database without printing user data, run the following in PowerShell.
 
@@ -144,7 +149,7 @@ docker compose exec -T api python -B -c "import os; from pathlib import Path; fr
 | --- | --- | --- |
 | FastAPI | [127.0.0.1:8000](http://127.0.0.1:8000/) | Chat UI and API |
 | Qdrant | [Local dashboard](http://127.0.0.1:6333/dashboard), `http://qdrant:6333` inside Compose | Dense and sparse retrieval |
-| Redis | `redis://redis:6379/0` inside Compose only | Up to 20 messages per conversation with a rolling 24-hour expiry |
+| Redis | `redis://redis:6379/0` inside Compose only | Sessions, verification challenges and up to 20 messages per invitation chat with a rolling 24-hour expiry |
 | Ollama | `http://host.docker.internal:11434` from the API | Rewrites follow-ups and generates answers on the host |
 
 ## How it works
@@ -169,9 +174,12 @@ docker compose exec -T api python -B -c "import os; from pathlib import Path; fr
 | `POST /auth/login` | Redeems an email and one-time code for a session cookie |
 | `POST /auth/logout` | Invalidates the active session |
 | `GET /health/ready` | Checks the SQLite schema and Redis, Qdrant and Ollama connectivity. A successful response does not verify model inference or index contents. |
-| `POST /api/chat` | Accepts a message of 1–2,000 characters and an optional conversation UUID. Returns `conversation_id`, `answer` and `sources`. |
+| `GET /api/conversations` | Lists the current account's unexpired chats, most recently updated first |
+| `GET /api/conversations/{chat_id}` | Returns the account's messages and citations in chronological order |
+| `DELETE /api/conversations/{chat_id}` | Deletes the owned chat and its messages. Include the application/json content type. |
+| `POST /api/chat` | Accepts a message of 1–2,000 characters and an optional conversation UUID. Returns `conversation_id`, `message_id`, `answer` and `sources`. To regenerate, send the same question and the last saved answer's ID as `regenerate_message_id`. |
 
-Sign in before using the interactive docs, readiness endpoint or chat. Send JSON for POST requests. Use the returned conversation ID for follow-ups in that session. Omit it to start a new chat.
+Sign in before using the interactive docs, readiness endpoint or chat. Send JSON for POST requests. Use the returned conversation ID for follow-ups. Omit it to start a new chat. Invitation access cannot list, open or delete saved account conversations.
 
 See the [request and response schemas](src/rag_study_assistant/api/schemas.py) or open the running [interactive API documentation](http://127.0.0.1:8000/docs).
 

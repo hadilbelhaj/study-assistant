@@ -1,5 +1,6 @@
 """Request and response models for the chat API."""
 
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -10,6 +11,7 @@ class ChatRequest(BaseModel):
 
     message: str = Field(min_length=1, max_length=2000)
     conversation_id: UUID | None = None
+    regenerate_message_id: int | None = Field(default=None, gt=0)
 
 
 class SourceResponse(BaseModel):
@@ -28,5 +30,21 @@ class SourceResponse(BaseModel):
 
 class ChatResponse(BaseModel):
     conversation_id: UUID
+    message_id: int | None = None
     answer: str
     sources: list[SourceResponse] = Field(default_factory=list)
+
+
+class ConversationSummary(BaseModel):
+    id: UUID
+    title: str
+    updated_at: int
+    expires_at: int
+
+
+class SavedMessage(BaseModel):
+    id: int
+    role: Literal["user", "assistant"]
+    content: str
+    sources: list[SourceResponse]
+    created_at: int

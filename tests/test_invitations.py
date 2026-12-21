@@ -99,6 +99,7 @@ def test_one_time_session_logout_and_cookie_protection(browser, db):
     for flag in ["secure", "httponly", "samesite=strict", "path=/", "max-age=28800"]:
         assert flag in cookie
     token = browser.cookies[COOKIE]
+    assert browser.get("/api/conversations").status_code == 403
     assert token not in str(db.values_for_test)
     assert db.set.call_args.kwargs["ex"] == invitations.SESSION_SECONDS
     assert login(browser, EMAIL, code).status_code == 401

@@ -50,6 +50,14 @@
         <button popovertarget="templates"><svg aria-hidden="true"><use href="#i-folder"/></svg>Templates<span class="small"><svg aria-hidden="true"><use href="#i-down"/></svg></span></button>
         <button id="new-chat-button" title="New conversation"><svg aria-hidden="true"><use href="#i-plus"/></svg>New chat</button>
         <button popovertarget="stats"><svg aria-hidden="true"><use href="#i-stats"/></svg>Statistics</button>
+        <section id="history" aria-labelledby="history-heading" hidden>
+          <div class="history-head">
+            <h2 id="history-heading">Saved chats</h2>
+            <button id="refresh-history" title="Refresh saved chats" aria-label="Refresh saved chats"><svg aria-hidden="true"><use href="#i-regen"/></svg></button>
+          </div>
+          <div id="saved-chats"></div>
+          <p class="retention">Kept for 30 days from creation</p>
+        </section>
         <h2>SETTINGS &amp; HELP</h2>
         <button popovertarget="settings"><svg aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
         <button popovertarget="info"><svg aria-hidden="true"><use href="#i-help"/></svg>Updates &amp; FAQ</button>

@@ -11,6 +11,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import RequestResponseEndpoint
 
 from rag_study_assistant import accounts, invitations, verification_email
+from rag_study_assistant.history import ChatNotFound, StaleAnswer
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 COOKIE = "__Host-study-session"
@@ -59,6 +60,10 @@ async def _dispatch(request: Request, call_next: RequestResponseEndpoint) -> Res
 async def protect(request: Request, call_next: RequestResponseEndpoint) -> Response:
     try:
         response = await _dispatch(request, call_next)
+    except ChatNotFound:
+        response = _error(404, "Conversation not found or expired.")
+    except StaleAnswer:
+        response = _error(409, "This conversation changed. Reopen it to continue.")
     except accounts.RateLimited:
         response = _error(429, "Too many attempts. Please try again later.")
     except accounts.AlreadyRegistered:
@@ -66,7 +71,7 @@ async def protect(request: Request, call_next: RequestResponseEndpoint) -> Respo
     except verification_email.DeliveryError:
         response = _error(503, "Email delivery failed. Please try again later.")
     except (RedisError, sqlite3.Error):
-        response = _error(503, "Sign-in service temporarily unavailable.")
+        response = _error(503, "Service temporarily unavailable.")
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"

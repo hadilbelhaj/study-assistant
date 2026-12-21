@@ -12,9 +12,15 @@ const mobile = matchMedia("(max-width: 800px)");
 let conversationId = null;
 let isSending = false;
 let lastQuestion = "";
+let lastAnswerId = null;
+let loadingChat = false;
+let historyVersion = 0;
+const savedChats = $("#saved-chats");
 
 const authEvents = typeof BroadcastChannel === "function" ? new BroadcastChannel("auth") : null;
 function leaveChat() {
+    historyVersion++;
+    savedChats.replaceChildren();
     messages.replaceChildren();
     input.value = "";
     location.replace("/");
@@ -158,14 +164,24 @@ function scrollToBottom() {
     chat.scrollTop = chat.scrollHeight;
 }
 
+function renderAnswer(turn, text, citations) {
+    const answer = createElement("article", "response");
+    answer.append(createElement("div", "answer-text", text));
+    const sources = renderSources(citations);
+    if (sources) answer.append(sources);
+    turn.replaceChildren(answer, actionTemplate.cloneNode(true));
+}
+
 async function send(question, retry = false) {
-    if (isSending || !question) return;
+    if (isSending || loadingChat || !question) return;
     isSending = true;
     lastQuestion = question;
     welcome.hidden = true;
-    if (retry) {
-        messages.lastElementChild.remove();
+    const previous = retry ? messages.lastElementChild : null;
+    if (previous) {
+        previous.remove();
     } else {
+        lastAnswerId = null;
         messages.append(createElement("div", "question", question));
         prepare("");
     }
@@ -181,22 +197,33 @@ async function send(question, retry = false) {
         const response = await fetch("/api/chat", {
             method: "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({message: question, conversation_id: conversationId})
+            body: JSON.stringify({
+                message: question, conversation_id: conversationId,
+                regenerate_message_id: retry ? lastAnswerId : null
+            })
         });
         if (response.status === 401) return leaveChat();
+        if (response.status === 404 || response.status === 409) {
+            refreshHistory();
+            throw new Error("Chat changed or expired. Reopen it or start a new chat.");
+        }
         if (!response.ok) throw new Error("The assistant could not process your request.");
         const data = await response.json();
         if (!data.conversation_id || typeof data.answer !== "string") {
             throw new Error("The server returned an invalid response.");
         }
         conversationId = data.conversation_id;
-        answer.replaceChildren(createElement("div", "answer-text", data.answer));
-        const sources = renderSources(data.sources);
-        if (sources) answer.append(sources);
-        turn.append(actionTemplate.cloneNode(true));
+        lastAnswerId = data.message_id ?? null;
+        renderAnswer(turn, data.answer, data.sources);
+        if (lastAnswerId) refreshHistory();
     } catch (error) {
-        answer.textContent = error.message;
-        answer.classList.add("error");
+        if (previous && lastAnswerId) {
+            turn.replaceWith(previous);
+            notify(error.message);
+        } else {
+            answer.textContent = error.message;
+            answer.classList.add("error");
+        }
     } finally {
         isSending = false;
         answer.classList.remove("pending");
@@ -265,12 +292,14 @@ function focusChat() {
 }
 $("#helper").onclick = focusChat;
 function newConversation() {
-    if (isSending) return;
+    if (isSending || loadingChat) return;
     messages.replaceChildren();
     welcome.hidden = false;
     chat.scrollTop = 0;
     search.value = "";
     conversationId = null;
+    lastAnswerId = null;
+    highlightChat();
     lastQuestion = "";
     regenerate.hidden = true;
     prepare("");
@@ -278,6 +307,115 @@ function newConversation() {
     focusChat();
 }
 $("#new-chat-button").onclick = $("[data-new]").onclick = newConversation;
+
+function highlightChat() {
+    for (const button of savedChats.querySelectorAll(".open-chat")) {
+        button.setAttribute("aria-current", String(button.dataset.id === conversationId));
+    }
+}
+
+function savedRow(item) {
+    const row = createElement("div", "saved-row");
+    const open = createElement("button", "open-chat");
+    open.dataset.id = item.id;
+    const date = new Date(item.updated_at * 1000);
+    const expiry = new Date(item.expires_at * 1000);
+    open.title = item.title + "\nExpires " + expiry.toLocaleString();
+    open.append(createElement("span", "", item.title), createElement("small", "",
+        date.toLocaleString(undefined, {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"})));
+    open.onclick = () => openChat(item.id);
+    const remove = createElement("button", "remove-chat");
+    remove.title = "Delete chat";
+    remove.setAttribute("aria-label", "Delete chat " + item.title);
+    remove.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>';
+    remove.onclick = () => deleteChat(item);
+    row.append(open, remove);
+    return row;
+}
+
+async function refreshHistory() {
+    const version = ++historyVersion;
+    try {
+        const response = await fetch("/api/conversations");
+        if (response.status === 401) return leaveChat();
+        if (response.status === 403) {
+            savedChats.replaceChildren();
+            $("#history").hidden = true;
+            return;
+        }
+        if (!response.ok) throw new Error();
+        const items = await response.json();
+        if (version !== historyVersion) return;
+        savedChats.replaceChildren(...items.map(savedRow));
+        if (!items.length) savedChats.append(createElement("p", "", "Your chats will appear here."));
+        highlightChat();
+    } catch {
+        if (version !== historyVersion) return;
+        savedChats.replaceChildren(createElement("p", "", "Couldn’t load chats. Try refreshing."));
+    }
+    $("#history").hidden = false;
+}
+
+async function openChat(id) {
+    if (isSending || loadingChat) return notify("Please wait for the current request.");
+    loadingChat = true;
+    input.disabled = $("#send-button").disabled = true;
+    try {
+        const response = await fetch("/api/conversations/" + id);
+        if (response.status === 401) return leaveChat();
+        if (!response.ok) throw new Error();
+        const saved = await response.json();
+        const fragment = document.createDocumentFragment();
+        for (const message of saved) {
+            if (message.role === "user") {
+                fragment.append(createElement("div", "question", message.content));
+            } else {
+                const turn = createElement("div", "turn");
+                renderAnswer(turn, message.content, message.sources);
+                fragment.append(turn);
+            }
+        }
+        conversationId = id;
+        lastQuestion = saved.at(-2).content;
+        lastAnswerId = saved.at(-1).id;
+        messages.replaceChildren(fragment);
+        welcome.hidden = true;
+        regenerate.hidden = false;
+        search.value = input.value = "";
+        resizeInput();
+        highlightChat();
+        if (mobile.matches) setRail(false);
+        scrollToBottom();
+    } catch {
+        notify("Couldn’t open this chat. It may have expired.");
+        refreshHistory();
+    } finally {
+        loadingChat = false;
+        input.disabled = $("#send-button").disabled = false;
+    }
+}
+
+async function deleteChat(item) {
+    if (isSending || loadingChat) return notify("Please wait for the current request.");
+    if (!confirm("Permanently delete “" + item.title + "” and its messages?")) return;
+    loadingChat = true;
+    try {
+        const response = await fetch("/api/conversations/" + item.id, {
+            method: "DELETE", headers: {"Content-Type": "application/json"}
+        });
+        if (response.status === 401) return leaveChat();
+        if (!response.ok && response.status !== 404) throw new Error();
+        loadingChat = false;
+        if (conversationId === item.id) newConversation();
+        refreshHistory();
+    } catch {
+        notify("Couldn’t delete this chat. Try again.");
+    } finally {
+        loadingChat = false;
+    }
+}
+$("#refresh-history").onclick = refreshHistory;
+refreshHistory();
 
 welcome.querySelectorAll(".suggestions button").forEach(button => {
     button.onclick = () => prepare(button.querySelector("span").textContent);

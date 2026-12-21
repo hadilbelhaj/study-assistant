@@ -13,8 +13,11 @@ def rag_query(
     *,
     conversation_id: str | None = None,
     conversation_store: ConversationStore | None = None,
+    history: list[dict] | None = None,
 ) -> dict:
-    """Answer a question using optional Redis-backed conversation history."""
+    """Use either caller-managed history or a session-scoped conversation store."""
+    if history is not None and conversation_store is not None:
+        raise ValueError("Provide only one source of conversation history.")
     if (conversation_id is None) != (conversation_store is None):
         raise ValueError("conversation_id and conversation_store must be provided together.")
 
@@ -23,8 +26,7 @@ def rag_query(
     if kind:
         result = {"answer": REPLIES[kind], "sources": []}
     else:
-        history = []
-
+        history = history or []
         if conversation_store is not None and conversation_id is not None:
             history = conversation_store.get_recent_messages(conversation_id, limit=10)
 
