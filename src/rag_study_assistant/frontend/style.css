@@ -402,8 +402,57 @@ h1 { font: 600 24px/31px "Segoe UI", Arial, sans-serif; letter-spacing: .05px; p
 }
 .actions button { width: 31px; border-radius: 10px; }
 .actions svg { width: 18px; height: 18px; stroke-width: 1.65; filter: drop-shadow(0 1px 4px #000) drop-shadow(0 0 5px #101020); }
-.actions [aria-pressed="true"] svg { fill: #777afa; }
+.actions [aria-pressed="true"] { background: var(--active); color: white; }
+.actions [aria-pressed="true"] svg { fill: currentColor; }
+.actions [aria-pressed="true"]:hover { background: var(--active); }
 .downvote { transform: rotate(180deg); }
+
+#feedback {
+  background: var(--shell);
+  color: var(--ink);
+  width: min(440px, 94vw);
+  max-height: 92dvh;
+  padding: clamp(18px, 4vw, 26px);
+  border: 1px solid #858aff52;
+  border-radius: 22px;
+  box-shadow: 0 24px 80px #08091c66;
+}
+#feedback::backdrop { background: #0b0b1baa; }
+#feedback-title { font-size: 21px; }
+.rating-options, .feedback-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.rating-options { margin: 18px 0; }
+.rating-options label {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 12px;
+  border: 1px solid #858aff55;
+  cursor: pointer;
+}
+.rating-options input { width: auto; margin: 0; accent-color: var(--active); }
+.rating-options label:has(:checked) { background: #777afa24; border-color: #858aff; }
+.rating-options label:focus-within, #feedback textarea:focus { outline: 2px solid #97a1ff; }
+#feedback textarea {
+  display: block;
+  margin: 7px 0 12px;
+  background: var(--soft);
+  border: 1px solid #858aff55;
+  border-radius: 12px;
+  font-size: 16px;
+  padding: 12px;
+  resize: vertical;
+}
+#feedback span, .feedback-privacy { font-size: 13px; color: var(--secondary); }
+.feedback-buttons { margin-top: 18px; justify-content: flex-end; }
+.feedback-buttons button { min-height: 44px; padding: 0 12px; border-radius: 12px; font-weight: 600; font-size: 14px; }
+.feedback-buttons button:disabled { opacity: .6; }
+#remove-feedback { margin-right: auto; padding: 0; }
+#remove-feedback, #feedback-error { color: #ffafaf; }
+.light #remove-feedback, .light #feedback-error { color: #a32636; }
 
 /* Keep the composer accessible as the message history grows. */
 footer { flex: none; padding-bottom: 23px; }

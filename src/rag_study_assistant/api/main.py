@@ -6,14 +6,17 @@ import sqlite3
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from threading import Lock
+from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Path as PathParam
 from fastapi.staticfiles import StaticFiles
 
 from rag_study_assistant import database, invitations
 from rag_study_assistant.api import auth
 from rag_study_assistant.api.schemas import (
+    AnswerFeedback,
     ChatRequest,
     ChatResponse,
     ConversationSummary,
@@ -124,6 +127,27 @@ def read_conversation(chat_id: UUID, history: AccountHistory = Depends(_history)
 @app.delete("/api/conversations/{chat_id}", status_code=204)
 def delete_conversation(chat_id: UUID, history: AccountHistory = Depends(_history)):
     history.delete(str(chat_id))
+
+
+FEEDBACK_PATH = "/api/conversations/{chat_id}/messages/{message_id}/feedback"
+MessageID = Annotated[int, PathParam(gt=0, le=2**63 - 1)]
+
+
+@app.put(FEEDBACK_PATH, status_code=204)
+def save_feedback(
+    chat_id: UUID,
+    message_id: MessageID,
+    payload: AnswerFeedback,
+    history: AccountHistory = Depends(_history),
+):
+    history.set_feedback(str(chat_id), message_id, payload.rating, payload.comment)
+
+
+@app.delete(FEEDBACK_PATH, status_code=204)
+def remove_feedback(
+    chat_id: UUID, message_id: MessageID, history: AccountHistory = Depends(_history)
+):
+    history.set_feedback(str(chat_id), message_id, None)
 
 
 @app.post("/api/chat", response_model=ChatResponse)

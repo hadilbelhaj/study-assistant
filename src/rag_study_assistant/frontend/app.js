@@ -137,6 +137,21 @@ async function copy(text) {
 }
 
 const actionTemplate = $("#answer-actions").content;
+const feedbackDialog = $("#feedback");
+const feedbackForm = $("#feedback-form");
+const feedbackComment = $("#feedback-comment");
+const feedbackError = $("#feedback-error");
+let feedbackTarget = null;
+
+function showRating(actions, rating, comment) {
+    actions.dataset.comment = comment || "";
+    for (const button of actions.querySelectorAll("[data-rating]")) {
+        const selected = Number(button.dataset.rating) === rating;
+        button.setAttribute("aria-pressed", String(selected));
+        button.title = selected ? "Edit feedback" : button.getAttribute("aria-label");
+    }
+}
+
 messages.addEventListener("click", event => {
     const button = event.target.closest(".actions button");
     if (!button) return;
@@ -145,11 +160,63 @@ messages.addEventListener("click", event => {
         copy(actions.closest(".turn").querySelector(".answer-text").textContent);
         return;
     }
-    const pressed = button.getAttribute("aria-pressed") !== "true";
-    actions.querySelectorAll("[aria-pressed]").forEach(el => {
-        el.setAttribute("aria-pressed", String(el === button && pressed));
-    });
+    if (!actions.dataset.messageId || loadingChat) return;
+    feedbackTarget = actions;
+    feedbackError.hidden = true;
+    feedbackForm.elements.rating.value = button.dataset.rating;
+    feedbackComment.value = actions.dataset.comment;
+    $("#remove-feedback").hidden = !actions.querySelector('[aria-pressed="true"]');
+    feedbackDialog.showModal();
 });
+
+feedbackDialog.oncancel = event => {
+    if (feedbackForm.getAttribute("aria-busy") === "true") event.preventDefault();
+};
+feedbackDialog.onclose = () => {
+    feedbackForm.reset();
+    feedbackTarget = null;
+};
+$("#cancel-feedback").onclick = () => feedbackDialog.close();
+$("#remove-feedback").onclick = () => submitFeedback(true);
+feedbackForm.onsubmit = event => {
+    event.preventDefault();
+    submitFeedback(false);
+};
+
+async function submitFeedback(remove) {
+    if (!feedbackTarget || feedbackForm.getAttribute("aria-busy") === "true") return;
+    const actions = feedbackTarget;
+    const rating = remove ? null : Number(feedbackForm.elements.rating.value);
+    const comment = remove ? "" : feedbackComment.value.trim();
+    const url = "/api/conversations/" + conversationId + "/messages/" +
+        actions.dataset.messageId + "/feedback";
+    feedbackError.hidden = true;
+    feedbackForm.setAttribute("aria-busy", "true");
+    for (const el of feedbackForm.elements) el.disabled = true;
+    try {
+        const response = await fetch(url, {
+            method: remove ? "DELETE" : "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: remove ? undefined : JSON.stringify({rating, comment: comment || null})
+        });
+        if (response.status === 401) return leaveChat();
+        if (response.status === 404) {
+            feedbackError.textContent = "This answer is no longer available. Reopen the chat.";
+            feedbackError.hidden = false;
+            return;
+        }
+        if (response.status !== 204) throw new Error();
+        showRating(actions, rating, comment);
+        feedbackDialog.close();
+        notify(remove ? "Feedback removed" : "Feedback saved");
+    } catch {
+        feedbackError.textContent = "Couldn’t save your feedback. Please try again.";
+        feedbackError.hidden = false;
+    } finally {
+        feedbackForm.setAttribute("aria-busy", "false");
+        for (const el of feedbackForm.elements) el.disabled = false;
+    }
+}
 
 function resizeInput() {
     input.style.height = "auto";
@@ -164,12 +231,19 @@ function scrollToBottom() {
     chat.scrollTop = chat.scrollHeight;
 }
 
-function renderAnswer(turn, text, citations) {
+function renderAnswer(turn, text, citations, messageId, rating = null, comment = null) {
     const answer = createElement("article", "response");
     answer.append(createElement("div", "answer-text", text));
     const sources = renderSources(citations);
     if (sources) answer.append(sources);
     turn.replaceChildren(answer, actionTemplate.cloneNode(true));
+    const actions = turn.querySelector(".actions");
+    if (messageId) {
+        actions.dataset.messageId = messageId;
+        showRating(actions, rating, comment);
+    } else {
+        actions.querySelectorAll("[data-rating]").forEach(button => button.remove());
+    }
 }
 
 async function send(question, retry = false) {
@@ -214,7 +288,7 @@ async function send(question, retry = false) {
         }
         conversationId = data.conversation_id;
         lastAnswerId = data.message_id ?? null;
-        renderAnswer(turn, data.answer, data.sources);
+        renderAnswer(turn, data.answer, data.sources, lastAnswerId);
         if (lastAnswerId) refreshHistory();
     } catch (error) {
         if (previous && lastAnswerId) {
@@ -371,7 +445,8 @@ async function openChat(id) {
                 fragment.append(createElement("div", "question", message.content));
             } else {
                 const turn = createElement("div", "turn");
-                renderAnswer(turn, message.content, message.sources);
+                renderAnswer(turn, message.content, message.sources, message.id,
+                    message.rating, message.comment);
                 fragment.append(turn);
             }
         }

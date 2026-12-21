@@ -8,6 +8,7 @@ Study Assistant answers questions about engineering courses in French and Englis
 
 ## What's new
 
+- **Answer feedback.** Rate a saved answer, add an optional comment, or revise it later. The project owner can review ratings, questions, answers and citations in a private local report.
 - **Saved chats.** Registered users can reopen previous conversations from the sidebar, review cited pages and ask follow-ups from another device. Chats expire 30 days after creation and can be deleted earlier.
 - **Email-verified accounts.** Enable self-registration for a class test, then close registration while keeping password sign-in available. One-time invitations still work independently.
 - **Course chat.** The responsive welcome screen offers six editable questions across Java, wireless networks, XML and XPath, microprocessors, digital communications and semiconductors. Choose a question, edit it if needed, then press Enter. **New chat** starts a fresh conversation.
@@ -80,6 +81,30 @@ Sign in with the same account and open **Saved chats** in the sidebar. On a phon
 
 The first successful answer creates the chat using the first question as its title. The app saves complete turns and their citation metadata. Regenerating replaces the last answer. Follow-up rewriting uses up to ten recent messages. Older session-only Redis chats remain temporary and are not imported.
 
+### Rate an answer
+
+Sign in with an account and choose **Helpful** or **Not helpful** below a saved answer. Optionally add a comment of up to 1,000 characters, then choose **Save rating**. Select either thumb again to edit or remove the feedback. Invitation sessions have no saved answers to rate.
+
+The project owner can review the rated question, answer, cited sources and comment. Avoid personal information. Regeneration starts with a fresh rating and preserves any rated earlier answer for review. Only the latest version appears in chat and follow-up context. Deleting a chat or reaching its 30-day expiry removes its feedback from the live report.
+
+### Review feedback locally
+
+From PowerShell in the project root with the API running, get the counts without displaying any conversation text.
+
+```powershell
+docker compose exec -T api python -m rag_study_assistant.feedback
+```
+
+To open the private HTML report in your browser, run the following.
+
+```powershell
+.\scripts\review-feedback.ps1
+```
+
+Select **Not helpful** to prioritize issues. Expand **Review answer and sources** to compare the answer with the cited document, page and chunk IDs. Times are in UTC. The report shows only the rated turn, including earlier rated versions, and omits account names and email fields. Feedback is never sent to the model.
+
+The script overwrites `%LOCALAPPDATA%\RagStudyAssistant\feedback.html` with a local snapshot. Run it again to refresh. This file can contain private text and remains after the underlying chat expires or is deleted. Delete it after review. There is no HTTP route for the report.
+
 ### Sign in by invitation
 
 For temporary access, select **Use an invitation**. Generate a code once per approved classmate and enter one email address at the prompt. Revoking an invitation only affects invitation access. Registered accounts are separate.
@@ -135,7 +160,7 @@ conversation has one owner and an expiry 30 days after creation. Messages can
 retain source metadata. Each answer can receive a positive or negative rating
 and an optional comment. Deleting a conversation cascades to its messages and feedback.
 
-SQLite stores account conversations in the existing application volume. Every read and write checks ownership and expiry. Expired chats become unavailable immediately. The API removes expired rows on startup and hourly while running. Feedback controls do not yet persist ratings.
+SQLite stores account conversations and feedback in the existing application volume. Every account read and write checks ownership and expiry. Expired chats become unavailable immediately. The API removes expired rows on startup and hourly while running.
 
 To check the database without printing user data, run the following in PowerShell.
 
@@ -176,6 +201,8 @@ docker compose exec -T api python -B -c "import os; from pathlib import Path; fr
 | `GET /health/ready` | Checks the SQLite schema and Redis, Qdrant and Ollama connectivity. A successful response does not verify model inference or index contents. |
 | `GET /api/conversations` | Lists the current account's unexpired chats, most recently updated first |
 | `GET /api/conversations/{chat_id}` | Returns the account's messages and citations in chronological order |
+| `PUT /api/conversations/{chat_id}/messages/{message_id}/feedback` | Saves or replaces a rating of 1 or -1 and an optional comment on an owned answer |
+| `DELETE /api/conversations/{chat_id}/messages/{message_id}/feedback` | Removes the rating and comment. Include the application/json content type. |
 | `DELETE /api/conversations/{chat_id}` | Deletes the owned chat and its messages. Include the application/json content type. |
 | `POST /api/chat` | Accepts a message of 1–2,000 characters and an optional conversation UUID. Returns `conversation_id`, `message_id`, `answer` and `sources`. To regenerate, send the same question and the last saved answer's ID as `regenerate_message_id`. |
 

@@ -283,3 +283,41 @@ def test_inference_failure_never_saves_partial_turn(client, mail, monkeypatch):
     client.post("/auth/verify", json=start(client, mail))
     assert client.post("/api/chat", json={"message": "Hi"}).status_code == 500
     assert client.get("/api/conversations").json() == []
+
+
+def test_feedback_roundtrip_and_isolation(client, mail, monkeypatch):
+    monkeypatch.setattr(main, "rag_query", MagicMock(return_value={"answer": "First answer"}))
+    assert client.post("/auth/verify", json=start(client, mail)).status_code == 204
+    answer = client.post("/api/chat", json={"message": "A question"}).json()
+    chat_url = "/api/conversations/" + answer["conversation_id"]
+    url = f"{chat_url}/messages/{answer['message_id']}/feedback"
+    question_id = client.get(chat_url).json()[0]["id"]
+    question_url = f"{chat_url}/messages/{question_id}/feedback"
+    headers = {"Content-Type": "application/json"}
+    assert client.put(question_url, json={"rating": 1}).status_code == 404
+    for invalid in [0, True, 2, -2, "1", None]:
+        assert client.put(url, json={"rating": invalid}).status_code == 422
+    assert client.put(url, json={"rating": 1, "comment": "x" * 1001}).status_code == 422
+    assert client.put(url, json={"rating": 1, "user_id": 1}).status_code == 422
+    assert (
+        client.put(url, json={"rating": 1}, headers={"Sec-Fetch-Site": "cross-site"}).status_code
+        == 403
+    )
+    assert client.put(url, json={"rating": 1}).status_code == 204
+    assert client.get(chat_url).json()[1]["rating"] == 1
+    assert (
+        client.put(url, json={"rating": -1, "comment": "  Précisez la page. "}).status_code == 204
+    )
+    client.post("/auth/logout", json={})
+    assert client.put(url, json={"rating": 1}).status_code == 401
+    other = start(client, mail, "other@example.org")
+    assert client.post("/auth/verify", json=other).status_code == 204
+    assert client.put(url, json={"rating": 1}).status_code == 404
+    assert client.delete(url, headers=headers).status_code == 404
+    assert client.post("/auth/sign-in", json=LOGIN).status_code == 204
+    saved = client.get(chat_url).json()[1]
+    assert saved["rating"] == -1 and saved["comment"] == "Précisez la page."
+    assert client.delete(url, headers=headers).status_code == 204
+    assert client.delete(url, headers=headers).status_code == 204
+    cleared = client.get(chat_url).json()[1]
+    assert cleared["rating"] is None and cleared["comment"] is None

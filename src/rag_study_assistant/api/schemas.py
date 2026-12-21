@@ -3,7 +3,7 @@
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ChatRequest(BaseModel):
@@ -48,3 +48,26 @@ class SavedMessage(BaseModel):
     content: str
     sources: list[SourceResponse]
     created_at: int
+    rating: int | None = None
+    comment: str | None = None
+
+
+class AnswerFeedback(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    rating: int = Field(strict=True)
+    comment: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("rating")
+    @classmethod
+    def check_rating(cls, value: int) -> int:
+        if value not in (-1, 1):
+            raise ValueError("Select helpful or not helpful.")
+        return value
+
+    @field_validator("comment")
+    @classmethod
+    def clean_comment(cls, value: str | None) -> str | None:
+        if value and "\x00" in value:
+            raise ValueError("Invalid comment.")
+        return value or None

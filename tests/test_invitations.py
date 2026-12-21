@@ -100,6 +100,8 @@ def test_one_time_session_logout_and_cookie_protection(browser, db):
         assert flag in cookie
     token = browser.cookies[COOKIE]
     assert browser.get("/api/conversations").status_code == 403
+    url = "/api/conversations/00000000-0000-0000-0000-000000000001/messages/1/feedback"
+    assert browser.put(url, json={"rating": 1}).status_code == 403
     assert token not in str(db.values_for_test)
     assert db.set.call_args.kwargs["ex"] == invitations.SESSION_SECONDS
     assert login(browser, EMAIL, code).status_code == 401

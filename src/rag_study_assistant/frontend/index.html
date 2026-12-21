@@ -122,11 +122,29 @@
       </section>
       <template id="answer-actions">
         <div class="actions">
-          <button type="button" aria-label="Helpful" title="Helpful" aria-pressed="false"><svg aria-hidden="true"><use href="#i-like"/></svg></button>
-          <button type="button" aria-label="Not helpful" title="Not helpful" aria-pressed="false"><svg class="downvote" aria-hidden="true"><use href="#i-like"/></svg></button>
+          <button type="button" data-rating="1" aria-haspopup="dialog" aria-label="Helpful" title="Helpful" aria-pressed="false"><svg aria-hidden="true"><use href="#i-like"/></svg></button>
+          <button type="button" data-rating="-1" aria-haspopup="dialog" aria-label="Not helpful" title="Not helpful" aria-pressed="false"><svg class="downvote" aria-hidden="true"><use href="#i-like"/></svg></button>
           <button type="button" aria-label="Copy response" title="Copy response" class="copy-answer"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
         </div>
       </template>
+      <dialog id="feedback" aria-labelledby="feedback-title">
+        <form id="feedback-form" method="dialog">
+          <h2 id="feedback-title">Rate this answer</h2>
+          <div class="rating-options" role="radiogroup" aria-label="Rating">
+            <label><input type="radio" name="rating" value="1" required>Helpful</label>
+            <label><input type="radio" name="rating" value="-1">Not helpful</label>
+          </div>
+          <label for="feedback-comment">Comment <span>(optional)</span></label>
+          <textarea rows="4" id="feedback-comment" maxlength="1000" placeholder="What worked or what could be improved?"></textarea>
+          <p class="feedback-privacy">The project owner can review your question, this answer, its sources and your feedback. Please leave out personal information.</p>
+          <p id="feedback-error" role="alert" hidden></p>
+          <div class="feedback-buttons">
+            <button type="button" id="remove-feedback" hidden>Remove</button>
+            <button type="button" id="cancel-feedback">Cancel</button>
+            <button type="submit" class="chosen">Save rating</button>
+          </div>
+        </form>
+      </dialog>
       <footer>
         <button class="regenerate" hidden><svg aria-hidden="true"><use href="#i-regen"/></svg>Regenerate response</button>
         <form class="composer" id="chat-form">
