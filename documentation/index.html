@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0f1a">
+  <meta name="description" content="Architecture, local setup, chat API and retrieval results for RAG Study Assistant, a French and English chatbot for university courses.">
+  <title>RAG Study Assistant · Documentation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%236064ed' d='M1 7q8-3 16 2v23Q9 27 1 30ZM35 7q-8-3-16 2v23q8-5 16-2Z'/%3E%3Cpath fill='%23a4a6ff' d='M4 3q8-2 13 4v19q-5-5-13-4Z'/%3E%3Cpath fill='%238285ff' d='M32 3q-8-2-13 4v19q5-5 13-4Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9.5 5.3v10L12 22l-9.5-4.7v-10Zm0 20V12L2.5 7.3M12 12l9.5-4.7M7.3 4.6l9.6 5"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2-5.6L3 9m0-6v6h6m3-2v5l4 2"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="12" cy="19" r="3"/><path d="M6 8c0 5 6 2 6 8m6-8c0 5-6 2-6 8"/></symbol>
+    <symbol id="embed" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10.6 7.7 6.3 15.3m7-7.6 4.4 7.6M8 18h8"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></symbol>
+    <symbol id="flow" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1.6"/><rect x="2" y="16" width="7" height="6" rx="1.5"/><rect x="15" y="16" width="7" height="6" rx="1.5"/><path d="M12 8v4m-6.5 4v-4h13v4"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="m10 4 2.3 6.6L19 13l-6.7 2.4L10 22l-2.4-6.6L1 13l6.6-2.4L10 4ZM19 2v6m-3-3h6m-2 13v4m-2-2h4"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="term" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+    <symbol id="api" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="bars" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.8-.25.8-.56v-2.18c-3.24.71-3.92-1.37-3.92-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.39.97.11-.75.41-1.26.74-1.55-2.59-.3-5.3-1.29-5.3-5.75 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.48.11-3.09 0 0 .98-.31 3.2 1.19a11.13 11.13 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.61.23 2.8.11 3.09.75.82 1.2 1.86 1.2 3.13 0 4.47-2.72 5.45-5.31 5.74.42.36.79 1.07.79 2.16v3.19c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v7h7M8 13h8m-8 4h6"/></symbol>
+    <symbol id="parse" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3M7 8h10M7 12h10M7 16h6"/></symbol>
+    <symbol id="data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3.5"/><path d="M3 5v14c0 4.5 18 4.5 18 0V5M3 12c0 4.5 18 4.5 18 0"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M5 3h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H9l-6 3V6a3 3 0 0 1 2-3ZM8 9h9m-9 4h6"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 3 14h8l-1 8 11-12h-8l1-8Z"/></symbol>
+    <symbol id="rewrite" viewBox="0 0 24 24"><path d="m15 4 5 5-5 5M20 9H9a5 5 0 0 0 0 10h6"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="rank" viewBox="0 0 24 24"><path d="M3 6h11M3 12h7M3 18h4m8-9 3-3 3 3m-3-3v13"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+  <a class="skip" href="#overview">Skip to documentation</a>
+  <header>
+    <div class="mast">
+      <button id="menu" aria-expanded="false" aria-controls="toc" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="brand" href="#overview">
+        <svg class="logo" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path fill="#6064ed" stroke="none" d="M1 7q8-3 16 2v23Q9 27 1 30ZM35 7q-8-3-16 2v23q8-5 16-2Z"/>
+          <path fill="#a4a6ff" stroke="none" d="M4 3q8-2 13 4v19q-5-5-13-4Z"/>
+          <path fill="#8285ff" stroke="none" d="M32 3q-8-2-13 4v19q5-5 13-4Z"/>
+        </svg>
+        Study Assistant
+      </a>
+      <span class="divider"></span><span class="docs-label">Documentation</span>
+      <a class="repo" href="https://github.com/hadilbelhaj/study-assistant"><svg aria-hidden="true"><use href="#git"/></svg>GitHub<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </header>
+  <div class="layout">
+    <nav id="toc" aria-label="On this page">
+      <div class="nav-label">On this page</div>
+      <a href="#overview" aria-current="location"><svg aria-hidden="true"><use href="#book"/></svg>Overview</a>
+      <a href="#architecture"><svg aria-hidden="true"><use href="#flow"/></svg>Architecture</a>
+      <a href="#features"><svg aria-hidden="true"><use href="#spark"/></svg>Key features</a>
+      <a href="#stack"><svg aria-hidden="true"><use href="#layers"/></svg>Tech stack</a>
+      <a href="#retrieval-trials"><svg aria-hidden="true"><use href="#branch"/></svg>Retrieval trials</a>
+      <a href="#containerization"><svg aria-hidden="true"><use href="#cube"/></svg>Containerization</a>
+      <a href="#quickstart"><svg aria-hidden="true"><use href="#term"/></svg>Quickstart</a>
+      <a href="#api-reference"><svg aria-hidden="true"><use href="#api"/></svg>API reference</a>
+      <a href="#evaluation"><svg aria-hidden="true"><use href="#bars"/></svg>Evaluation</a>
+    </nav>
+    <div class="shade"></div>
+    <main>
+      <section id="overview">
+        <h1>RAG Study Assistant</h1>
+        <p>Study Assistant uses retrieval-augmented generation (RAG) to answer university students’ questions in French and English. It searches their course PDFs and cites the exact lecture and page for each passage it uses.</p>
+        <a class="source" href="https://github.com/hadilbelhaj/study-assistant"><svg aria-hidden="true"><use href="#git"/></svg>hadilbelhaj/study-assistant<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </section>
+
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <p>Two workflows share a Qdrant index. The first turns PDFs into searchable passages. The second uses those passages to answer a student’s question.</p>
+        <figure class="glass blueprint" aria-label="Ingestion, indexing and answering">
+          <div class="map pipeline">
+            <div class="group blue">
+              <h3><span>01</span>Ingestion</h3>
+              <ol class="chain">
+                <li><svg aria-hidden="true"><use href="#file"/></svg><div>Course PDFs<small>30 files · 910 pages</small></div></li>
+                <li><svg aria-hidden="true"><use href="#parse"/></svg><div>Docling<small>Text, tables, headings</small></div></li>
+                <li><svg aria-hidden="true"><use href="#layers"/></svg><div>HybridChunker<small>500-token target</small></div></li>
+                <li class="to-index"><svg aria-hidden="true"><use href="#term"/></svg><div>Tagged JSONL<small>Passage IDs + pages</small></div></li>
+              </ol>
+            </div>
+            <div class="group teal">
+              <h3><span>02</span>Qdrant index</h3>
+              <div class="collection">
+                <div class="db-title"><svg aria-hidden="true"><use href="#data"/></svg><div>course_chunks<small>1,134 passages</small></div></div>
+                <ul>
+                  <li><svg aria-hidden="true"><use href="#embed"/></svg><div>Dense vectors<small>1,024 dimensions</small></div></li>
+                  <li><svg aria-hidden="true"><use href="#find"/></svg><div>Sparse vectors<small>BM25 with IDF</small></div></li>
+                  <li><svg aria-hidden="true"><use href="#layers"/></svg><div>Metadata<small>Course, year, term</small></div></li>
+                </ul>
+              </div>
+            </div>
+            <div class="group lilac">
+              <h3><span>03</span>Answering</h3>
+              <ol class="chain">
+                <li><svg aria-hidden="true"><use href="#bolt"/></svg><div>FastAPI<small>Question + history</small></div></li>
+                <li class="gold from-index"><svg aria-hidden="true"><use href="#branch"/></svg><div>Hybrid search<small>Rank fusion · top 32</small></div></li>
+                <li><svg aria-hidden="true"><use href="#rank"/></svg><div>Qwen3 reranker<small>Top 8 for context</small></div></li>
+                <li><svg aria-hidden="true"><use href="#chat"/></svg><div>Ollama<small>Answer + citations</small></div></li>
+              </ol>
+            </div>
+          </div>
+          <figcaption>Offline indexing feeds the same collection that FastAPI searches at runtime.</figcaption>
+        </figure>
+        <h3>From a PDF to a citation</h3>
+        <p>The ingestion job checks document hashes, parses new or changed files and detects the language. Each passage keeps a stable ID, the source filename and its page range. A separate indexing job writes the passages to Qdrant.</p>
+        <p>For follow-ups, the assistant uses up to ten recent messages to rewrite the search query. Qdrant combines semantic and keyword matches with reciprocal rank fusion (RRF). It returns up to 32 candidates.</p>
+        <p>Qwen3-Reranker scores each question and passage using its “yes” and “no” logits. The app blends this ranking with Qdrant’s ranking, keeps up to eight passages and merges adjacent text into labeled blocks. Ollama runs <code>qwen2.5:7b</code> on those blocks. A reference such as <code>[S1]</code> can therefore cover more than one passage.</p>
+        <details>
+          <summary>How the two ranking steps differ</summary>
+          <p>Qdrant first combines dense and BM25 results by rank. The second step uses the reranker to reorder the candidates without discarding the hybrid ranking. The app uses one-based positions and adds two terms.</p>
+          <code class="formula">1 / (60 + hybrid rank) + 1 / (60 + reranker rank)</code>
+          <p>The constant 60 belongs to the <a href="https://github.com/hadilbelhaj/study-assistant/blob/4f4b1fa/src/rag_study_assistant/reranker.py">application’s rank blend</a>. A passage outside the candidate set cannot return at this stage.</p>
+        </details>
+      </section>
+      <section id="features">
+        <h2>Key features</h2>
+        <ul class="features">
+          <li><strong>Hybrid search</strong> combines semantic matches with exact terms from BM25.</li>
+          <li><strong>Reranking</strong> scores how well each passage answers the question.</li>
+          <li><strong>Inline citations</strong> map labels like <code>[S1]</code> to a lecture and PDF page range.</li>
+          <li><strong>Bilingual answers</strong> follow the student’s choice of French or English.</li>
+          <li><strong>Multi-turn chat</strong> uses recent messages to interpret follow-up questions.</li>
+          <li><strong>Source verification</strong> lets students expand a reply’s sources in the chat.</li>
+        </ul>
+      </section>
+
+      <section id="stack">
+        <h2>Tech stack</h2>
+        <ul class="tags">
+          <li>Python</li><li>FastAPI</li><li>Qdrant</li><li>Ollama</li>
+          <li>Qwen3-Embedding-0.6B</li><li>Qwen3-Reranker-0.6B</li>
+          <li>Qwen2.5:7B</li><li>Sentence Transformers</li><li>Docling</li>
+          <li>Redis</li><li>SQLite</li><li>Docker Compose</li>
+        </ul>
+      </section>
+
+      <section id="retrieval-trials">
+        <h2>Retrieval trials</h2>
+        <p>The first version searched for similar passages in FAISS. That worked for broad concepts, but a Java class name also needs an exact match. The next versions added <a href="https://github.com/hadilbelhaj/study-assistant/commit/b9f410f">BM25 keyword search</a>, <a href="https://github.com/hadilbelhaj/study-assistant/commit/ef58359">rank fusion</a> and a <a href="https://github.com/hadilbelhaj/study-assistant/commit/ab0b68d">reranker</a>. Moving both indexes into Qdrant let the server apply the same course filters to both searches.</p>
+        <h3>Why the Java answer missed a table</h3>
+        <blockquote lang="fr">Quelles sont les principales collections en Java ?</blockquote>
+        <p>The first answer cited an introduction on page 2 and skipped the list of classes. The citation alone couldn’t tell us where the other pages went. A saved replay of the same question traced the table on page 4 and the explanation of <code>List</code> on page 7.</p>
+        <figure class="glass replay" aria-label="Java collections retrieval replay">
+          <div class="replay-title"><strong>Java collections</strong><span>Development · q030</span></div>
+          <fieldset>
+            <legend class="sr-only">Compare retrieval configurations</legend>
+            <input type="radio" id="baseline" name="run" checked>
+            <label for="baseline">Baseline <span>20 → 5</span></label>
+            <input type="radio" id="revised" name="run">
+            <label for="revised">Revised <span>32 → 8</span></label>
+            <div class="run baseline">
+              <table>
+                <caption>20 candidates, first 5 kept. Rank 1 is best.</caption>
+                <thead><tr><th>Passage</th><th>Hybrid rank</th><th>Final rank</th><th>In prompt</th></tr></thead>
+                <tbody>
+                  <tr><th>p. 4 · Class table</th><td>4</td><td>6</td><td>No</td></tr>
+                  <tr><th>p. 7 · List grouping</th><td>3</td><td>7</td><td>No</td></tr>
+                </tbody>
+              </table>
+              <p>Hybrid search put both passages in the top five. Reranking pushed both below the cutoff. The answer named <strong>0 of 9 classes</strong>.</p>
+            </div>
+            <div class="run revised">
+              <table>
+                <caption>32 candidates, first 8 kept. Rank 1 is best.</caption>
+                <thead><tr><th>Passage</th><th>Hybrid rank</th><th>Final rank</th><th>In prompt</th></tr></thead>
+                <tbody>
+                  <tr><th>p. 4 · Class table</th><td>4</td><td>8</td><td>Yes</td></tr>
+                  <tr><th>p. 7 · List grouping</th><td>3</td><td>3</td><td>Yes</td></tr>
+                </tbody>
+              </table>
+              <p>The wider cutoff and rank blend kept both passages. The answer named <strong>8 of 9 classes</strong> but still missed <code>Stack</code>.</p>
+            </div>
+          </fieldset>
+          <figcaption>18 December 2026 · A replay of the question. The original request had no saved ranks.</figcaption>
+        </figure>
+        <h3>Separating search failures from answer omissions</h3>
+        <p>After the <a href="https://github.com/hadilbelhaj/study-assistant/commit/48ef2fd">ranking and context changes</a>, all labeled passages reached the prompt for 19 of 19 development questions, up from 15. Several settings changed together, so this comparison cannot isolate the effect of one change.</p>
+        <p>With the same Java passages, a later prompt listed all nine classes but omitted the grouping on page 7. That’s why the evaluation checks which passages reached the model separately from which facts appeared in the answer.</p>
+        <details>
+          <summary>Could truncation or overlap explain the omissions?</summary>
+          <p>We counted tokens in all 608 question–passage pairs from the revised development run. Every pair fit the reranker’s 1,024-token input budget, including the question and instructions. No passages were dropped for exceeding the context budget in those 19 cases.</p>
+          <p>The configured 15% overlap never reaches Docling’s chunker. Of 1,068 consecutive passage pairs, 1,064 had no identical tokens at the boundary. Repeated headings or similar ideas elsewhere can still take up space.</p>
+        </details>
+      </section>
+
+      <section id="containerization">
+        <h2>Containerization</h2>
+        <p>The first Docker image used <a href="https://github.com/hadilbelhaj/study-assistant/blob/aa12fb5/Dockerfile">CPU-only PyTorch</a> to keep the initial build lighter. That left embedding and reranking on the CPU even when Ollama could use the GPU. The <a href="https://github.com/hadilbelhaj/study-assistant/blob/4f4b1fa/Dockerfile">revised image</a> installs CUDA-enabled PyTorch before copying the application code, so a frontend change can reuse the large GPU layer.</p>
+        <figure class="glass blueprint" aria-label="Docker network and Windows host">
+          <div class="map deployment">
+            <div class="client"><svg aria-hidden="true"><use href="#globe"/></svg>Student’s browser</div>
+            <div class="request">POST /api/chat</div>
+            <div class="network">
+              <div class="boundary">Docker Compose</div>
+              <div class="services">
+                <div class="service teal">
+                  <svg aria-hidden="true"><use href="#data"/></svg>
+                  <strong>Qdrant</strong><small>Course index</small><code>qdrant:6333</code>
+                </div>
+                <div class="service blue gateway">
+                  <svg aria-hidden="true"><use href="#bolt"/></svg>
+                  <strong>FastAPI</strong><small>Chat UI and API</small><code>api:8000</code>
+                </div>
+                <div class="service gold">
+                  <svg aria-hidden="true"><use href="#history"/></svg>
+                  <strong>Redis</strong><small>Sessions and codes</small><code>redis:6379</code>
+                </div>
+              </div>
+            </div>
+            <div class="request">host.docker.internal:11434</div>
+            <div class="host lilac">
+              <svg aria-hidden="true"><use href="#cpu"/></svg>
+              <div><strong>Ollama</strong><small>Qwen2.5:7B</small></div>
+              <span>Windows host</span>
+            </div>
+          </div>
+          <figcaption>FastAPI calls Qdrant and Redis by service name. Only the API connects to host Ollama.</figcaption>
+        </figure>
+        <h3>What survives an API rebuild?</h3>
+        <p>The <a href="https://github.com/hadilbelhaj/study-assistant/blob/4f4b1fa/docker-compose.yml">Compose configuration</a> keeps the index, model files and user data outside the API image. Replacing the API container reloads models into memory but can reuse the existing files.</p>
+        <dl class="volumes">
+          <div><dt><code>qdrant_storage</code></dt><dd>Existing course index. Reusing it avoids re-ingesting the PDFs.</dd></div>
+          <div><dt><code>hf_cache</code></dt><dd>Embedding and reranking models for offline startup.</dd></div>
+          <div><dt><code>app_data</code></dt><dd>SQLite accounts, saved chats, citations and feedback.</dd></div>
+          <div><dt><code>redis_data</code></dt><dd>Redis append-only log for temporary state with expiry.</dd></div>
+        </dl>
+        <h3>Why the same question took different times</h3>
+        <p>The API and Ollama shared a 6 GB RTX 3050 Laptop GPU. Loading both workloads for the first request took longer than answering with both already in memory.</p>
+        <figure class="glass timing">
+          <div class="replay-title"><strong>Time to answer in the browser</strong><span>Seconds</span></div>
+          <div class="bar"><span>Cold start</span><meter min="0" max="45" value="40.4" aria-label="Cold start in seconds"></meter><b>40.4 s</b></div>
+          <div class="bar"><span>API restart</span><meter min="0" max="45" value="25.9" aria-label="After API restart in seconds"></meter><b>25.9 s</b></div>
+          <div class="bar"><span>After idle unload</span><meter min="0" max="45" value="20" aria-label="After idle unload in seconds"></meter><b>20.0 s</b></div>
+          <div class="bar warm"><span>Warm</span><meter min="0" max="45" value="9.2" aria-label="Warm in seconds"></meter><b>9.2 s</b></div>
+          <figcaption>19 December 2026 · Java collections question · One request per condition on the CUDA setup. <a href="https://github.com/hadilbelhaj/study-assistant#performance">Measurement notes</a></figcaption>
+        </figure>
+        <p>A separate follow-up test exposed another delay. Changing context sizes between rewriting and generation made Ollama reload the model. After both steps <a href="https://github.com/hadilbelhaj/study-assistant/blob/4f4b1fa/src/rag_study_assistant/ollama_client.py">used 8,192 tokens</a>, the observed List versus Set follow-up went from 46 to 15 seconds. A larger sample would be needed to estimate typical latency.</p>
+        <h3>Access from a phone</h3>
+        <p>A temporary Cloudflare Quick Tunnel routed HTTPS traffic to FastAPI for a phone sign-in test. Redis stayed inside the Compose network, Qdrant’s published port stayed on loopback and Ollama stayed on the host. The app handled authentication. This Vercel site serves the documentation only.</p>
+      </section>
+
+      <section id="quickstart">
+        <h2>Quickstart</h2>
+        <p>Use a machine with GPU-enabled Docker Compose and Ollama running <code>qwen2.5:7b</code> on the host. The repository excludes the course library and model weights.</p>
+        <p>Before starting, check the <a href="https://github.com/hadilbelhaj/study-assistant#prerequisites">local prerequisites</a>. You need the pinned Qdrant image, the indexed <code>qdrant_storage</code> volume and both Qwen3 models in the Compose cache. Only one Qdrant instance can use the volume at a time.</p>
+        <div class="code glass">
+          <div class="code-bar"><span>PowerShell</span></div>
+          <pre tabindex="0"><code><b>git</b> clone https://github.com/hadilbelhaj/study-assistant.git
+<b>cd</b> study-assistant
+<b>docker</b> compose up</code></pre>
+        </div>
+        <p>Open <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a> and sign in with an existing account or an invitation. Registration is closed by default.</p>
+      </section>
+
+      <section id="api-reference">
+        <h2>API reference</h2>
+        <h3 class="endpoint"><span>POST</span> <code>/api/chat</code></h3>
+        <p>Send <code>application/json</code> from the signed-in app with its session cookie. The endpoint accepts same-origin requests.</p>
+        <h3>Request body</h3>
+        <dl>
+          <div><dt><code>message</code></dt><dd><em>string · required</em> A question of 1–2,000 characters.</dd></div>
+          <div><dt><code>conversation_id</code></dt><dd><em>UUID · optional</em> Omit to start a chat. Reuse the returned ID for follow-ups.</dd></div>
+          <div><dt><code>regenerate_message_id</code></dt><dd><em>integer · optional</em> To regenerate the last saved answer, send its ID with the same question and conversation ID.</dd></div>
+        </dl>
+        <h3>Response</h3>
+        <dl>
+          <div><dt><code>answer</code></dt><dd><em>string</em> The reply, including any inline source labels.</dd></div>
+          <div><dt><code>sources[]</code></dt><dd><em>array</em> Cited passages with an ID, lecture, source file, section and page range. Greetings and refusals return an empty array.</dd></div>
+          <div><dt><code>conversation_id</code></dt><dd><em>UUID</em> Identifies the current chat.</dd></div>
+          <div><dt><code>message_id</code></dt><dd><em>integer or null</em> The saved answer’s ID, or null for an invitation session.</dd></div>
+        </dl>
+        <h3>Example</h3>
+        <p>This Wi-Fi 7 question asks about material missing from the course. The assistant declines to answer and returns no citations. The conversation ID is illustrative.</p>
+        <div class="code glass">
+          <div class="code-bar"><span>Request · JSON</span></div>
+          <pre tabindex="0"><code>{
+  <b>"message"</b>: <i lang="fr">"Quels modes de Multi-Link Operation (MLO) le cours présente-t-il pour le Wi-Fi 7 ?"</i>
+}</code></pre>
+        </div>
+        <div class="code glass">
+          <div class="code-bar"><span>Response · 200 OK</span></div>
+          <pre tabindex="0"><code>{
+  <b>"conversation_id"</b>: <i>"e283617c-40ba-43df-afce-57011d39996e"</i>,
+  <b>"message_id"</b>: <u>null</u>,
+  <b>"answer"</b>: <i lang="fr">"Ce n'est pas dans vos documents fournis."</i>,
+  <b>"sources"</b>: []
+}</code></pre>
+        </div>
+      </section>
+
+      <section id="evaluation">
+        <h2>Evaluation</h2>
+        <p>On 30 labeled test questions, reranking increased Recall@8 from 87.8% to 94.4%. Recall@8 measures the average share of each question’s labeled passages found in the first eight results.</p>
+        <dl class="stats glass">
+          <div><dt>Hybrid Recall@8</dt><dd>87.8%</dd></div>
+          <div><dt>Reranked Recall@8</dt><dd>94.4%</dd></div>
+          <div><dt>Fully covered</dt><dd>28/30</dd></div>
+        </dl>
+        <p>For 28 questions, the first eight results included every labeled passage. These <a href="https://github.com/hadilbelhaj/study-assistant#retrieval-benchmark">benchmark results</a> measure retrieval before the model writes its answer.</p>
+        <h3>Where the test still failed</h3>
+        <p>Dense search alone reached 89.4% Recall@8, ahead of hybrid search before reranking. Reranking improved coverage for three questions and left 27 unchanged. Both remaining gaps involved XSLT. The library example returned one of three labeled passages, and the equal-priority template question missed its only labeled passage.</p>
+        <h3>When the course has no answer</h3>
+        <p>Three separate questions asked for information absent from the lectures. All three returned <span lang="fr">“Ce n'est pas dans vos documents fournis.”</span> with no sources. These controls test refusal behavior separately from the 30 answerable questions.</p>
+      </section>
+
+      <footer>
+        <a href="https://github.com/hadilbelhaj/study-assistant"><svg aria-hidden="true"><use href="#git"/></svg>GitHub</a>
+        <span>License not specified</span>
+        <a href="https://github.com/hadilbelhaj">Contact Hadil Belhaj<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

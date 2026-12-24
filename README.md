@@ -2,7 +2,7 @@
 
 Study Assistant answers questions about engineering courses in French and English. Ask a question, follow up in the same chat, and expand the cited sources to check the lecture, section and PDF pages behind an answer.
 
-[Run locally](#run-locally) · [How it works](#how-it-works) · [API](#api) · [Performance](#performance) · [Retrieval benchmark](#retrieval-benchmark) · [Evaluation](#evaluation)
+**[Documentation](https://rag-study-assistant-docs.vercel.app/)** · [Run locally](#run-locally) · [How it works](#how-it-works) · [API](#api) · [Performance](#performance) · [Retrieval benchmark](#retrieval-benchmark) · [Evaluation](#evaluation)
 
 ![Study Assistant welcome screen with six editable questions and a bilingual course chat](assets/study-chat.png)
 
