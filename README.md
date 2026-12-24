@@ -179,13 +179,15 @@ docker compose exec -T api python -B -c "import os; from pathlib import Path; fr
 
 ## How it works
 
+![Docling prepares course PDFs for Qdrant. FastAPI retrieves up to 32 hybrid matches, Qwen3 reranks them, and Ollama answers from up to eight passages with citations.](assets/architecture.png)
+
 1. **Prepare course documents.** [Ingestion](src/rag_study_assistant/ingest.py) uses Docling's HybridChunker with the embedding tokenizer and a 500-token limit. Processed chunks retain document hashes, deterministic IDs, text, course metadata and page ranges. Ingestion runs separately from the deployed chat API and requires Docling.
 2. **Resolve the question.** [`rag_query()`](src/rag_study_assistant/rag.py) handles greetings directly. After a prior course question, it uses up to ten recent messages to rewrite the next question for retrieval.
-3. **Retrieve candidates.** [Qdrant](src/rag_study_assistant/qdrant_storage.py) combines 1,024-dimensional `Qwen3-Embedding-0.6B` vectors and BM25 sparse search with native reciprocal rank fusion (RRF). The Python retrieval interface accepts optional course, study year and semester filters.
-4. **Rerank and assemble evidence.** [Qwen3-Reranker-0.6B](src/rag_study_assistant/reranker.py) scores each question and passage using the model's yes/no logits. The final ranking combines the Qwen and hybrid ranks. The [context builder](src/rag_study_assistant/context.py) deduplicates, budgets and merges passages within an estimated 5,000 tokens.
+3. **Retrieve candidates.** [Qdrant](src/rag_study_assistant/qdrant_storage.py) combines 1,024-dimensional `Qwen3-Embedding-0.6B` vectors and BM25 sparse search with native reciprocal rank fusion (RRF). It returns up to 32 candidates. The Python retrieval interface accepts optional course, study year and semester filters.
+4. **Rerank and assemble evidence.** [Qwen3-Reranker-0.6B](src/rag_study_assistant/reranker.py) scores each question and passage using the model's yes/no logits. The assistant blends the Qwen and hybrid ranks and keeps up to eight passages. The [context builder](src/rag_study_assistant/context.py) removes duplicates and merges adjacent passages within an estimated 5,000-token budget.
 5. **Generate and cite.** [Generation](src/rag_study_assistant/generate.py) sends the labeled excerpts to `qwen2.5:7b` and maps references such as `[S1]` to source records. One citation can represent several chunks. The displayed sources show which blocks the answer cites, while the evaluation trace records the full candidate set.
 
-[Architecture illustration](assets/architecture.png) · [Model and retrieval settings](config.yaml) · [Package metadata](pyproject.toml)
+[Architecture walkthrough](https://rag-study-assistant-docs.vercel.app/#architecture) · [Model and retrieval settings](config.yaml) · [Package metadata](pyproject.toml)
 
 ## API
 
