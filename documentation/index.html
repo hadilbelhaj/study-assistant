@@ -73,7 +73,7 @@
     <main>
       <section id="overview">
         <h1>RAG Study Assistant</h1>
-        <p>Study Assistant uses retrieval-augmented generation (RAG) to answer university students’ questions in French and English. It searches their course PDFs and cites the exact lecture and page for each passage it uses.</p>
+        <p>Study Assistant uses retrieval-augmented generation (RAG) to answer university students’ questions in French and English. It searches indexed course PDFs and links recognized citations to lectures and page ranges when available.</p>
         <a class="source" href="https://github.com/hadilbelhaj/study-assistant"><svg aria-hidden="true"><use href="#git"/></svg>hadilbelhaj/study-assistant<svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </section>
 
@@ -245,7 +245,7 @@
           <div class="bar"><span>API restart</span><meter min="0" max="45" value="25.9" aria-label="After API restart in seconds"></meter><b>25.9 s</b></div>
           <div class="bar"><span>After idle unload</span><meter min="0" max="45" value="20" aria-label="After idle unload in seconds"></meter><b>20.0 s</b></div>
           <div class="bar warm"><span>Warm</span><meter min="0" max="45" value="9.2" aria-label="Warm in seconds"></meter><b>9.2 s</b></div>
-          <figcaption>19 December 2026 · Java collections question · One request per condition on the CUDA setup. <a href="https://github.com/hadilbelhaj/study-assistant#performance">Measurement notes</a></figcaption>
+          <figcaption>19 December 2026 · Java collections question · One request per condition on the CUDA setup. <a href="https://github.com/hadilbelhaj/study-assistant/blob/1a4145d/README.md#performance">Measurement notes</a></figcaption>
         </figure>
         <p>A separate follow-up test exposed another delay. Changing context sizes between rewriting and generation made Ollama reload the model. After both steps <a href="https://github.com/hadilbelhaj/study-assistant/blob/4f4b1fa/src/rag_study_assistant/ollama_client.py">used 8,192 tokens</a>, the observed List versus Set follow-up went from 46 to 15 seconds. A larger sample would be needed to estimate typical latency.</p>
         <h3>Access from a phone</h3>
@@ -255,7 +255,7 @@
       <section id="quickstart">
         <h2>Quickstart</h2>
         <p>Use a machine with GPU-enabled Docker Compose and Ollama running <code>qwen2.5:7b</code> on the host. The repository excludes the course library and model weights.</p>
-        <p>Before starting, check the <a href="https://github.com/hadilbelhaj/study-assistant#prerequisites">local prerequisites</a>. You need the pinned Qdrant image, the indexed <code>qdrant_storage</code> volume and both Qwen3 models in the Compose cache. Only one Qdrant instance can use the volume at a time.</p>
+        <p>Before starting, check the <a href="https://github.com/hadilbelhaj/study-assistant/blob/main/docs/how-to/deploy-docker.md#confirm-the-prerequisites">local prerequisites</a>. You need the pinned Qdrant image, the indexed <code>qdrant_storage</code> volume and both Qwen3 models in the Compose cache. Only one Qdrant instance can use the volume at a time.</p>
         <div class="code glass">
           <div class="code-bar"><span>PowerShell</span></div>
           <pre tabindex="0"><code><b>git</b> clone https://github.com/hadilbelhaj/study-assistant.git
@@ -309,16 +309,17 @@
           <div><dt>Reranked Recall@8</dt><dd>94.4%</dd></div>
           <div><dt>Fully covered</dt><dd>28/30</dd></div>
         </dl>
-        <p>For 28 questions, the first eight results included every labeled passage. These <a href="https://github.com/hadilbelhaj/study-assistant#retrieval-benchmark">benchmark results</a> measure retrieval before the model writes its answer.</p>
+        <p>For 28 questions, the first eight results included every labeled passage. These <a href="https://github.com/hadilbelhaj/study-assistant/blob/main/docs/reference/evaluation.md#retrieval-results">benchmark results</a> measure retrieval before the model writes its answer.</p>
         <h3>Where the test still failed</h3>
         <p>Dense search alone reached 89.4% Recall@8, ahead of hybrid search before reranking. Reranking improved coverage for three questions and left 27 unchanged. Both remaining gaps involved XSLT. The library example returned one of three labeled passages, and the equal-priority template question missed its only labeled passage.</p>
         <h3>When the course has no answer</h3>
-        <p>Three separate questions asked for information absent from the lectures. All three returned <span lang="fr">“Ce n'est pas dans vos documents fournis.”</span> with no sources. These controls test refusal behavior separately from the 30 answerable questions.</p>
+        <p>In the manual hybrid-52 run, two of the three missing-evidence questions returned <span lang="fr">“Ce n'est pas dans vos documents fournis.”</span> with no sources. The third acknowledged the gap in English and returned no sources. It failed the exact wording check.</p>
       </section>
 
       <footer>
         <a href="https://github.com/hadilbelhaj/study-assistant"><svg aria-hidden="true"><use href="#git"/></svg>GitHub</a>
         <span>License not specified</span>
+        <span>Last verified · 2026-12-26</span>
         <a href="https://github.com/hadilbelhaj">Contact Hadil Belhaj<svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </footer>
     </main>

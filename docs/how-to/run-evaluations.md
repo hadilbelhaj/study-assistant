@@ -45,9 +45,18 @@ Expect the same success message. The comparison reads `results.json` and
 `checks.json` and rejects any difference in the exported rows.
 
 For a new run, first confirm that your [CLI](../reference/api-cli.md) lists
-`--full`. Use the full manual evaluator with `--full`, `--checkpoint-only` and
-a fresh `--run` name. It needs local Ollama and the original index. Keep
-the resulting questions, answers and passages private. Do not replace the
-published baseline or combine it with the separate DeepEval experiment.
+`--full`. The following command applies to the reorganized evaluator only.
+It calls local Ollama and the original index, and writes private answers and
+passages. This example resumes the saved baseline if present. For an
+independent trial, replace `hybrid-52` with an unused name.
+
+```powershell
+.\.venv\Scripts\python.exe -m evaluation.manual.evaluate_answers --full --checkpoint-only --run hybrid-52
+```
+
+Expect `52/52 completed.` and a checkpoint under
+`evaluation/manual/runs/hybrid-52/`. Use `--report-only` in place of
+`--checkpoint-only` to render saved results. Keep the results private and
+separate from the published baseline and the DeepEval experiment.
 
 Last verified · 2026-12-26

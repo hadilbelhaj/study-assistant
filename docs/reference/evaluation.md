@@ -63,4 +63,9 @@ The private originals are `evaluation/manual/runs/hybrid-52/results.json` and
 `checks.json`. See [Run the manual evaluation](../how-to/run-evaluations.md)
 for offline verification and the live retrieval command.
 
+These are snapshot scores. A later development replay produced a different
+first-stage ordering while the reranked MRR at ten remained the same to three
+decimal places. Compare per-question IDs and the index version before attributing
+a change to the model.
+
 Last verified · 2026-12-26

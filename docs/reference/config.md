@@ -54,4 +54,27 @@ in `redis_data`. The external volume `qdrant_storage` belongs to one Qdrant
 server at a time. Host and container model caches are independent.
 See [deployment](../how-to/deploy-docker.md).
 
+## Registration and invitation access
+
+The default deployment accepts existing accounts and one-time invitations.
+The registration form uses `GET /auth/options`. A true `signup` value confirms
+the flag and credentials path are set. It does not test email delivery.
+
+The Windows [operator script](api-cli.md#operator-commands) writes the Gmail
+app password outside the repository and copies the SMTP template into a local
+Compose override. Explicitly selecting only the base file omits that override.
+With registration enabled, anyone who can reach the app and verify an address
+can create an account. Closing signup keeps existing password sign-in available.
+
+| Setting | Effect after the API container is recreated |
+| --- | --- |
+| `$env:PUBLIC_SIGNUP = "1"` | Enables registration with the credentials mount |
+| `$env:PUBLIC_SIGNUP = "0"` | Closes registration |
+| `docker compose up -d --no-build --no-deps --wait api` | Applies changed environment settings to the API using the current image and default override |
+
+`accounts.request_code` uses a 60-second cooldown per address. Limits include
+five messages per address per hour, 40 per hour overall and 150 per day overall.
+`accounts._consume` allows five verification attempts per ticket. Redis holds
+the challenges. SQLite stores a salted scrypt hash for each account.
+
 Last verified · 2026-12-26
