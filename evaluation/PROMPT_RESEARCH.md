@@ -60,7 +60,7 @@ I used seven deliberately chosen development cases from improved-v1, one generat
 | q009 · packages | Supplied the declaration and directory mapping. | Check the scope of the name-conflict explanation. |
 | q032 · XPath | Included the fully shortened form later in the reply. | First line retained the child axis. No valid bracketed source ID. |
 
-Across the seven cases, output fell from 1,446 to 678 tokens. That measures length only. The first shorter candidate got just 7/9 Java names. The second explicitly asked for every matching entry in table order. Several instructions changed together, so the effect of any one sentence is unknown. See the local [pilot prompts and outputs](runs/improved-v1/corrected/prompt-pilot.json). No held-out or abstention cases were used.
+Across the seven cases, output fell from 1,446 to 678 tokens. That measures length only. The first shorter candidate got just 7/9 Java names. The second explicitly asked for every matching entry in table order. Several instructions changed together, so the effect of any one sentence is unknown. The private pilot file is `runs/improved-v1/corrected/prompt-pilot.json` relative to this page. No held-out or abstention cases were used.
 
 ## How research informs the design
 
