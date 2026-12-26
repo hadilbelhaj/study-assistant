@@ -53,4 +53,23 @@ Link to the full task, decision or evaluation instead of duplicating its steps.
 Terminology follows `schemas.Chunk`, `embed.embed_texts`, `retrieve.retrieve_stages`,
 `reranker.rerank` and `evaluate_retrieval.calculate_metrics`.
 
+## Contributor commands
+
+The documentation job uses Python 3.13 and an isolated environment. It runs on
+pushes and pull requests. From the repository root in that environment, the
+following commands run the same checks.
+
+```powershell
+python -m pip install -r tools/docs/requirements.txt
+python tools/docs/generate.py
+python tools/docs/manual.py
+python -m mkdocs build --strict --site-dir "$env:TEMP/study-assistant-site"
+python tools/docs/check_links.py "$env:TEMP/study-assistant-site"
+```
+
+Expect matching reference and benchmark tables, a successful site build and
+two link counts. Use a dedicated build directory because MkDocs cleans its output.
+The optional `--write` flag on `generate.py` replaces only the marked tables.
+The workflow uploads a site artifact. The separate portfolio site has its own deployment.
+
 Last verified · 2026-12-26
