@@ -1,0 +1,33 @@
+# Repository layout
+
+Locate the code, operator tools, public results and private data.
+
+<!-- generated:layout -->
+
+| Directory | Python modules |
+| --- | --- |
+| `src/rag_study_assistant` | `accounts.py`, `config.py`, `context.py`, `conversation_store.py`, `database.py`, `embed.py`, `feedback.py`, `generate.py`, `history.py`, `ingest.py`, `invitations.py`, `language.py`, `ollama_client.py`, `qdrant_storage.py`, `query_rewriter.py`, `rag.py`, `reranker.py`, `retrieve.py`, `router.py`, `schemas.py`, `verification_email.py` |
+| `src/rag_study_assistant/api` | `auth.py`, `main.py`, `schemas.py` |
+| `scripts` | `check_redis.py`, `index_qdrant.py`, `reset_qdrant.py`, `run_cli.py` |
+
+<!-- end -->
+
+| Path | Contents |
+| --- | --- |
+| `src/rag_study_assistant/frontend/` | Packaged chat and login pages, CSS and JavaScript |
+| `examples/first_question.py` | Public single-passage exercise |
+| `scripts/` | Host CLI, indexing and operator scripts. The legacy reset script targets collection deletion. Keep it out of normal setup. |
+| `config.yaml`, `pyproject.toml` | Runtime defaults and Python package dependencies |
+| `Dockerfile`, `docker-compose.yml`, `docker-compose.smtp.yml` | API image, base services and optional mail settings |
+| `data/raw/`, `data/processed/` | Private course PDFs, chunk JSONL and processing state |
+| `evaluation/` | Manual questions and evaluators. The reorganized working tree groups these in `manual/` and isolates ongoing judge work in `deepeval/`. |
+| `tests/` | Unit tests for processing, retrieval, generation, authentication and storage |
+| `docs/`, `mkdocs.yml` | Reader documentation and Material navigation |
+| `tools/docs/` | Reference generator, public rank snapshot and verification scripts |
+| `documentation/` | Separate hand-written Vercel portfolio site |
+
+The package definition in `pyproject.toml` includes the frontend and excludes
+the course data. The evaluation directory layout can vary by checkout.
+See [the audit](documentation-audit.md) for historical pages.
+
+Last verified · 2026-12-26
