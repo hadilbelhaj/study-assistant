@@ -45,27 +45,9 @@ or populated database volumes.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    PDF[Course PDFs] --> D[Docling and HybridChunker]
-    D --> J[JSONL with page ranges]
-    J --> I[Qwen embeddings and BM25]
-    I --> Q[(Qdrant)]
-    UI[Browser] --> A[FastAPI]
-    A <--> R[(Redis sessions and temporary chats)]
-    A <--> S[(SQLite accounts, chats and feedback)]
-    A --> G{Small talk?}
-    G -->|Yes| T[Fixed reply]
-    G -->|No| W[Question or rewritten follow-up]
-    W --> Q
-    Q -->|Hybrid RRF, up to 32| K[Qwen reranking and rank fusion]
-    K -->|Up to 8| C[Build labeled context]
-    C --> O[Ollama qwen2.5:7b]
-    O --> M[Match source IDs to passages]
-    M --> UI
-```
+[![Course indexing, retrieval, rank fusion and cited answers](public/workflow.svg)](public/workflow.svg)
 
-[Architecture and storage](src/content/docs/explanation/architecture.md) · [Retrieval and citations](src/content/docs/explanation/retrieval.md) · [Configuration](src/content/docs/reference/config.md)
+[Architecture and storage](src/content/docs/explanation/architecture.mdx) · [Retrieval and citations](src/content/docs/explanation/retrieval.md) · [Configuration](src/content/docs/reference/config.md)
 
 ## Results
 

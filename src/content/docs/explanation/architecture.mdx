@@ -3,27 +3,15 @@ title: "Architecture"
 description: "Follow the two paths that turn a course PDF into a cited answer."
 ---
 
+import Workflow from '../../../components/Workflow.astro';
+
 Follow the two paths that turn a course PDF into a cited answer.
 
-```mermaid
-flowchart TD
-    PDF[Course PDFs] --> D[Docling and HybridChunker]
-    D --> J[JSONL with page ranges]
-    J --> I[Qwen embeddings and BM25]
-    I --> Q[(Qdrant)]
-    UI[Browser] --> A[FastAPI]
-    A <--> R[(Redis sessions and temporary chats)]
-    A <--> S[(SQLite accounts, chats and feedback)]
-    A --> G{Small talk?}
-    G -->|Yes| T[Fixed reply]
-    G -->|No| W[Question or rewritten follow-up]
-    W --> Q
-    Q -->|Hybrid RRF, up to 32| K[Qwen reranking and rank fusion]
-    K -->|Up to 8| C[Build labeled context]
-    C --> O[Ollama qwen2.5:7b]
-    O --> M[Match source IDs to passages]
-    M --> UI
-```
+<Workflow />
+
+The diagram follows the defaults in `config.yaml`. The dashed branches show
+where the assistant can continue without a rewrite or return a refusal without
+calling the answer model. A reranker error has no automatic bypass.
 
 ## What runs before a question
 
@@ -55,6 +43,18 @@ The [retrieval pipeline](../retrieval/) builds a labeled evidence block.
 `generate.generate` calls the host Ollama model unless no usable excerpts remain.
 FastAPI returns an answer and matching source metadata. For accounts it saves the
 turn after generation, so a slow model need not hold a database transaction.
+
+## Why the order changes twice
+
+`qdrant_storage.hybrid_search` asks Qdrant to combine dense and keyword ranks.
+`retrieve.retrieve_stages` passes up to 32 candidates to `reranker.rerank`.
+That function combines each candidate’s original rank with its Qwen rank,
+then selects up to eight. The constant 60 belongs to this second calculation.
+[See the ranking formula](../retrieval/).
+
+`context.build_context` groups adjacent passages after selection.
+`generate.generate` matches the source IDs in the model’s text against those groups.
+A citation can cover several chunks, and the response can omit a retrieved passage.
 
 ## What persists
 

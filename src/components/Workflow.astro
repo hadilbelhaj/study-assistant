@@ -1,0 +1,27 @@
+---
+import { readFileSync } from 'node:fs';
+
+// Inline the same auditable vector file that GitHub renders in the README.
+const workflow = readFileSync('public/workflow.svg', 'utf8');
+---
+
+<figure class="workflow not-content">
+  <label><input type="checkbox" /> Enlarge diagram and scroll sideways</label>
+  <div tabindex="0" role="region" aria-label="Workflow diagram">
+    <Fragment set:html={workflow} />
+  </div>
+  <figcaption><a href="/workflow.svg">Open the full-size workflow diagram (SVG)</a></figcaption>
+</figure>
+
+<style>
+  .workflow { margin: 1.5rem 0; }
+  .workflow div { overflow-x: auto; border-radius: 1rem; }
+  .workflow :global(svg) { display: block; width: 100%; height: auto; }
+  label { display: none; }
+  @media (max-width: 50rem) {
+    label { display: flex; align-items: center; gap: .5rem; padding-block: .75rem; font-size: .9rem; }
+    input { accent-color: var(--sl-color-accent); }
+    .workflow:has(input:checked) :global(svg) { min-width: 50rem; }
+  }
+  figcaption { text-align: center; margin-top: .65rem; font-size: .9rem; }
+</style>

@@ -28,6 +28,7 @@
 .hero .actions { justify-content: flex-start; }
 .hero h1 { font-size: clamp(2rem, 5vw, 3.6rem); letter-spacing: -0.04em; }
 .hero .tagline { max-width: 54ch; line-height: 1.45; }
+.hero + .sl-markdown-content > p { max-width: 76ch; }
 .sl-markdown-content h2 { letter-spacing: -0.02em; }
 .sl-markdown-content table { font-size: 0.94rem; }
 .sl-markdown-content .sl-link-card:hover { border-color: var(--sl-color-accent); }

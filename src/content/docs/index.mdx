@@ -13,6 +13,7 @@ hero:
       variant: secondary
 ---
 
+import Workflow from '../../components/Workflow.astro';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 I built this assistant to turn my engineering course PDFs into searchable passages with page references.
@@ -46,6 +47,13 @@ You can then compare its claims with the pages it cites.
 | Storage | Redis, SQLite | Separate sessions and temporary chats from accounts, history and feedback. |
 
 See the [configuration](./reference/config/), [routes](./reference/api-cli/) and [source files](./reference/layout/) behind each component.
+
+## From course PDF to cited answer
+
+<Workflow />
+
+The [retrieval explanation](./explanation/retrieval/) shows how the two rankings
+affect which passages fit in the answer.
 
 ## Where to go next
 
