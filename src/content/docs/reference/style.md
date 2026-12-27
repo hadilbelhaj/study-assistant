@@ -80,4 +80,24 @@ Edit this guide in `docs/STYLE.md`. Run `python tools/docs/generate.py --write`
 to refresh the site copy and the marked reference tables. Check the diff before
 committing. Use directory links relative to the rendered page, including a final slash.
 
+## Windows compiler fallback
+
+If Windows Application Control blocks `astro.win32-x64-msvc.node`, the locked
+compiler also provides a WebAssembly build. After `npm ci`, you can install that
+package in a new temporary directory. npm labels the package `wasm32`, so this
+isolated install uses `--force` to accept the CPU mismatch. The `--ignore-scripts`
+flag disables install scripts. The command leaves Windows policies and the
+project lockfile unchanged.
+
+```powershell
+$wasm = Join-Path $env:TEMP ("astro-wasi-" + [guid]::NewGuid())
+npm install --prefix $wasm --no-save --ignore-scripts --no-audit --no-fund --force @astrojs/compiler-binding-wasm32-wasi@0.6.0
+$env:NODE_PATH = Join-Path $wasm "node_modules"
+npm run build
+```
+
+Expect an npm warning about `--force` and a successful build. Node may also
+print a WASI warning. Use the same PowerShell session for the preview. Check
+the compiler version in `package-lock.json` before using this with a newer lockfile.
+
 Last verified · 2026-12-27

@@ -5,7 +5,15 @@ import starlight from '@astrojs/starlight';
 export default defineConfig({
   site: 'https://rag-study-assistant-docs.vercel.app',
   output: 'static',
-  vite: { envDir: false },
+  vite: {
+    envDir: false,
+    // The docs share a root with large Python environments and private course files.
+    server: {
+      watch: {
+        ignored: ['**/.venv*/**', '**/data/**', '**/evaluation/**', '**/src/rag_study_assistant/**'],
+      },
+    },
+  },
   integrations: [
     starlight({
       title: 'RAG Study Assistant',

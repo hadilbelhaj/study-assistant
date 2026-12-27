@@ -68,6 +68,19 @@ def check(base, files):
     return errors
 
 
+def check_workflow(site):
+    """Check the shared inline SVG as well as its standalone GitHub source."""
+    svg = (ROOT / "public/workflow.svg").read_text(encoding="utf8").strip()
+    errors = []
+    for route in ("index.html", "explanation/architecture/index.html"):
+        page = site / route
+        if not page.is_file() or svg not in page.read_text(encoding="utf8"):
+            errors.append(f"{route}: missing or stale inline workflow")
+    if "](public/workflow.svg)" not in (ROOT / "README.md").read_text(encoding="utf8"):
+        errors.append("README.md: missing workflow link")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", type=Path)
@@ -83,7 +96,8 @@ def main():
         if not set(path.parts).intersection({"runs", "results", "local"})
     )
     errors = check(ROOT, sources)
-    errors.extend(check(site, [p for p in site.rglob("*.html") if p.name != "404.html"]))
+    errors.extend(check(site, site.rglob("*.html")))
+    errors.extend(check_workflow(site))
     content = ROOT / "src/content/docs"
     pages = [*content.rglob("*.md"), *content.rglob("*.mdx")]
     for page in pages:
