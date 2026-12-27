@@ -33,3 +33,21 @@
 .sl-markdown-content table { font-size: 0.94rem; }
 .sl-markdown-content .sl-link-card:hover { border-color: var(--sl-color-accent); }
 .sl-markdown-content > p:last-child { font-size: 0.88rem; color: var(--sl-color-gray-3); }
+
+/* Keep the held-out and combined scores visible together on a phone. */
+@media (max-width: 32rem) {
+  .sl-markdown-content:has(#answer-quality) table {
+    font-size: .85rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  .sl-markdown-content:has(#answer-quality) :is(th, td) {
+    padding-inline: .32rem;
+  }
+  .sl-markdown-content .sl-heading-wrapper:has(#answer-quality) + table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .sl-heading-wrapper:has(#answer-quality) + table th:first-child { width: 34%; }
+}

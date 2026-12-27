@@ -55,6 +55,16 @@ See the [configuration](./reference/config/), [routes](./reference/api-cli/) and
 The [retrieval explanation](./explanation/retrieval/) shows how the two rankings
 affect which passages fit in the answer.
 
+## What the evaluation showed
+
+In the [30-question DeepEval benchmark](./reference/deepeval/), **19 of 26**
+answers passed all three checks for faithfulness, relevancy and academic
+correctness. The assistant declined to answer **4 of 4** questions with missing
+evidence. On the held-out split, **9 of 13** answerable cases passed all three.
+
+The model sometimes made a calculation error even when the prompt contained
+the right rule. [See how I separated retrieval from generation](./explanation/deepeval/).
+
 ## Where to go next
 
 <CardGrid>
@@ -62,6 +72,8 @@ affect which passages fit in the answer.
   <LinkCard title="How-to guides" href="./how-to/add-course/" description="Start with one PDF and build a separate course index." />
   <LinkCard title="Reference" href="./reference/api-cli/" description="Look up chat requests, responses and command-line tools." />
   <LinkCard title="Explanation" href="./explanation/architecture/" description="Follow a question from chat history to a source label." />
+  <LinkCard title="DeepEval results" href="./reference/deepeval/" description="Compare scores, pass counts, citations and refusals." />
+  <LinkCard title="Offline checks" href="./how-to/verify-deepeval/" description="Verify the benchmark without sending course material to a judge." />
   <LinkCard title="Manual evaluation" href="./reference/evaluation/" description="Compare retrieval methods and inspect missed citations." />
   <LinkCard title="Design decisions" href="./decisions/0001-passage-identity/" description="See why passage IDs survive a change of index." />
 </CardGrid>
@@ -75,7 +87,6 @@ inference request at a time per process.
 
 The [manual benchmark](./reference/evaluation/#answer-checks-and-failure-cases)
 includes an answer that cited unavailable sources even though the right passages
-reached the model. Check the page before relying on an answer. My separate
-DeepEval study is still in progress.
+reached the model. Check the page before relying on an answer.
 
-Last verified · 2026-12-27
+Last verified · 2026-12-28

@@ -22,7 +22,8 @@ The held-out group retained eight previously measured questions and added 22.
 Treat it as a comparison set with prior exposure. The 49 answerable questions
 have positive chunk labels. Other passages can also contain valid evidence.
 The three missing-evidence prompts have no positive labels. The separate
-DeepEval study is still in progress and contributes no scores here.
+[DeepEval benchmark](../deepeval/) uses a different set of 30 questions
+and an external judge. Its scores do not enter these tables.
 
 ## Retrieval results
 
@@ -71,4 +72,4 @@ first-stage ordering while the reranked MRR at ten remained the same to three
 decimal places. Compare per-question IDs and the index version before attributing
 a change to the model.
 
-Last verified · 2026-12-27
+Last verified · 2026-12-28

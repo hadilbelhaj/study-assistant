@@ -34,8 +34,12 @@ The [hybrid-52 run](src/content/docs/reference/evaluation.md) measured exact chu
 
 Across both splits, **2/3** missing-evidence answers matched the exact French refusal. The third acknowledged the gap in English. Retrieval coverage alone cannot establish answer correctness. Some answers cited unavailable sources.
 
+## DeepEval benchmark
+
+In a separate [30-question experiment](src/content/docs/reference/deepeval.md), **19 of 26** answers passed faithfulness, relevancy and correctness together. All four missing-evidence cases received the required refusal. [How I measured it](src/content/docs/explanation/deepeval.md) explains the Groq judge and offline CI checks.
+
 ## Read the Starlight docs
 
 With Node.js 24, run `npm ci` to install the locked dependencies and `npm run dev` to start the [local Starlight site](http://localhost:4321/). Use the address Astro prints if the port changes. The [Overview source](src/content/docs/index.mdx) and [verification guide](docs/STYLE.md) are available in this checkout.
 
-Last verified · 2026-12-27
+Last verified · 2026-12-28

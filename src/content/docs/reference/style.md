@@ -67,13 +67,15 @@ npm ci
 python -m pip install -r tools/docs/requirements.txt
 python tools/docs/generate.py
 python tools/docs/manual.py
+python tools/docs/judge_results.py
 npm run build
 python tools/docs/check_links.py dist
 ```
 
 Expect matching reference and benchmark tables, a static build in `dist/` and
-two link counts. The workflow runs on pushes and pull requests. It uploads the
-built site as an artifact. Use `npm run dev` for a local preview. Open the local
+two link counts. The workflow runs on pushes, pull requests and manual dispatch.
+Offline DeepEval tests must pass before the site builds. The workflow uploads
+the built site as an artifact. Use `npm run dev` for a local preview. Open the local
 address that Astro prints.
 
 Edit this guide in `docs/STYLE.md`. Run `python tools/docs/generate.py --write`
@@ -100,4 +102,4 @@ Expect an npm warning about `--force` and a successful build. Node may also
 print a WASI warning. Use the same PowerShell session for the preview. Check
 the compiler version in `package-lock.json` before using this with a newer lockfile.
 
-Last verified · 2026-12-27
+Last verified · 2026-12-28

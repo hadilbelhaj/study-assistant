@@ -23,14 +23,16 @@ Locate the code, operator tools, public results and private data.
 | `config.yaml`, `pyproject.toml` | Runtime defaults and Python package dependencies |
 | `Dockerfile`, `docker-compose.yml`, `docker-compose.smtp.yml` | API image, base services and optional mail settings |
 | `data/raw/`, `data/processed/` | Private course PDFs, chunk JSONL and processing state |
-| `evaluation/` | Manual questions and evaluators. The reorganized working tree groups these in `manual/` and isolates ongoing judge work in `deepeval/`. |
+| `evaluation/manual/` | Manual questions, retrieval evaluation and answer checks |
+| `evaluation/deepeval/` | Golden schema, adapter, isolated judges, synthetic fixtures and private run directories |
 | `tests/` | Unit tests for processing, retrieval, generation, authentication and storage |
 | `src/content/docs/`, `astro.config.mjs` | Starlight pages and sidebar navigation |
-| `tools/docs/` | Reference generator, public rank snapshot and verification scripts |
+| `tools/docs/` | Reference generator, numeric benchmark snapshots and verification scripts |
+| `.github/workflows/docs.yml` | Offline DeepEval checks and delivery of the static documentation artifact |
 | `documentation/` | Separate hand-written Vercel portfolio site |
 
 The package definition in `pyproject.toml` includes the frontend and excludes
 the course data. The evaluation directory layout can vary by checkout.
 See [the audit](../documentation-audit/) for historical pages.
 
-Last verified · 2026-12-27
+Last verified · 2026-12-28
