@@ -1,4 +1,7 @@
-# From a query to a citation
+---
+title: "From a query to a citation"
+description: "Trace the changes in rank, order and identity that occur before a passage becomes a citation."
+---
 
 Trace the changes in rank, order and identity that occur before a passage becomes a citation.
 
@@ -27,7 +30,7 @@ the passages. It is not a calibrated probability that an answer will be correct.
 `q`, the final score is `1 / (60 + h) + 1 / (60 + q)`. This rule belongs to
 the second blend. Qdrant performs the first fusion internally. A missing candidate
 cannot return at this stage. A candidate favored by just one ranker can still
-miss the cutoff. See [ADR 0003](../decisions/0003-rank-blend.md).
+miss the cutoff. See [ADR 0003](../../decisions/0003-rank-blend/).
 
 ## A source label is local to one answer
 
@@ -44,6 +47,6 @@ label need not be the highest-ranked hit. Each block keeps its member IDs.
 evidence. Its response parser looks for standalone `S` followed by digits,
 even outside brackets. It returns only matching blocks. It neither verifies
 the claim nor forces a missing citation. The application can therefore return
-a plausible answer with no sources. See [manual failure cases](../reference/evaluation.md#answer-checks-and-failure-cases).
+a plausible answer with no sources. See [manual failure cases](../../reference/evaluation/#answer-checks-and-failure-cases).
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

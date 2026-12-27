@@ -1,4 +1,7 @@
-# 0003 · Blend Qwen and hybrid ranks
+---
+title: "0003 · Blend Qwen and hybrid ranks"
+description: "Use a question-aware score to reorder the candidate pool before generation."
+---
 
 Use a question-aware score to reorder the candidate pool before generation.
 
@@ -25,8 +28,8 @@ first-stage rank. The manual comparison does not isolate Qwen-only ranking.
 
 ## Evidence
 
-[Manual evaluation](../reference/evaluation.md#retrieval-results) reports
-full coverage before and after blending. The [pipeline](../explanation/retrieval.md)
+[Manual evaluation](../../reference/evaluation/#retrieval-results) reports
+full coverage before and after blending. The [pipeline](../../explanation/retrieval/)
 gives the formula.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

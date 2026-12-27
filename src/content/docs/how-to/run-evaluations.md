@@ -1,4 +1,7 @@
-# Run the manual evaluation
+---
+title: "Run the manual evaluation"
+description: "Check the published scores offline or measure retrieval against your own copy of the course index."
+---
 
 Check the published scores offline or measure retrieval against your own copy of the course index.
 
@@ -12,7 +15,7 @@ py -3.13 tools/docs/manual.py
 ```
 
 Expect `Manual snapshot matches the published results.` See the
-[manual evaluation](../reference/evaluation.md) for definitions and failure cases.
+[manual evaluation](../../reference/evaluation/) for definitions and failure cases.
 
 ## Reproduce retrieval with the original corpus
 
@@ -44,7 +47,7 @@ py -3.13 tools/docs/manual.py --compare evaluation/manual/runs/hybrid-52
 Expect the same success message. The comparison reads `results.json` and
 `checks.json` and rejects any difference in the exported rows.
 
-For a new run, first confirm that your [CLI](../reference/api-cli.md) lists
+For a new run, first confirm that your [CLI](../../reference/api-cli/) lists
 `--full`. The following command applies to the reorganized evaluator only.
 It calls local Ollama and the original index, and writes private answers and
 passages. This example resumes the saved baseline if present. For an
@@ -59,4 +62,4 @@ Expect `52/52 completed.` and a checkpoint under
 `--checkpoint-only` to render saved results. Keep the results private and
 separate from the published baseline and the DeepEval experiment.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

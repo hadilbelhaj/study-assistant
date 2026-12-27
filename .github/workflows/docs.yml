@@ -7,6 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -19,11 +24,11 @@ jobs:
           python tools/docs/generate.py
           python tools/docs/manual.py
       - name: Build the site
-        run: python -m mkdocs build --strict
+        run: npm run build
       - name: Check local links, assets and anchors
-        run: python tools/docs/check_links.py site
+        run: python tools/docs/check_links.py dist
       - uses: actions/upload-artifact@v4
         with:
           name: study-assistant-docs
-          path: site/
+          path: dist/
           if-no-files-found: error

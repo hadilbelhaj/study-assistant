@@ -1,4 +1,7 @@
-# Your first cited answer
+---
+title: "Your first cited answer"
+description: "Ask a question about one XML rule and verify the answer against the original sentence."
+---
 
 Ask a question about one XML rule and verify the answer against the original sentence.
 
@@ -50,6 +53,6 @@ applies inside the comment. The opening and closing delimiters contain the same
 characters. The label links the answer to that distinction.
 
 You have checked one generated answer. To search across your own files,
-[add a course](../how-to/add-course.md).
+[add a course](../../how-to/add-course/).
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

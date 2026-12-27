@@ -1,4 +1,7 @@
-# 0005 · Separate inference, sessions and saved chats
+---
+title: "0005 · Separate inference, sessions and saved chats"
+description: "Keep registered conversations available after a short-lived session ends."
+---
 
 Keep registered conversations available after a short-lived session ends.
 
@@ -26,7 +29,7 @@ and durable storage. The API lock limits concurrent inference within each proces
 ## Evidence
 
 `tests/test_history.py` covers ownership, expiry, feedback versions and deletion
-during inference. See the [storage lifecycle](../explanation/architecture.md#what-persists)
+during inference. See the [storage lifecycle](../../explanation/architecture/#what-persists)
 and `docker-compose.yml` for deployment details.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

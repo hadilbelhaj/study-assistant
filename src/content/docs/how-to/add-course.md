@@ -1,4 +1,7 @@
-# Add a course
+---
+title: "Add a course"
+description: "Turn a PDF into searchable passages in an isolated course collection."
+---
 
 Turn a PDF into searchable passages in an isolated course collection.
 
@@ -69,7 +72,7 @@ $env:OLLAMA_HOST = "http://127.0.0.1:11434"
 
 Expect a rule about consecutive hyphens and a source pointing to your PDF.
 If the answer lacks a source, check the JSONL text before adding more documents.
-The indexing loop lives in `scripts/index_qdrant.py`. The [retrieval explanation](../explanation/retrieval.md)
+The indexing loop lives in `scripts/index_qdrant.py`. The [retrieval explanation](../../explanation/retrieval/)
 describes how the source list is built.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

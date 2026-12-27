@@ -72,7 +72,7 @@ def summary():
 
 def verify():
     rows, result = summary()
-    article = (ROOT / "docs/reference/evaluation.md").read_text(encoding="utf8")
+    article = (ROOT / "src/content/docs/reference/evaluation.md").read_text(encoding="utf8")
     readme = (ROOT / "README.md").read_text(encoding="utf8")
     names = dict(dense="Dense", bm25="BM25", rrf="Hybrid", reranked="Hybrid + reranking")
     for (split, method), (count, recall, mrr, full) in result.items():

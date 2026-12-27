@@ -1,4 +1,7 @@
-# Documentation audit
+---
+title: "Documentation audit"
+description: "Use this inventory to distinguish the current reader guides from earlier project notes."
+---
 
 Use this inventory to distinguish the current reader guides from earlier project notes.
 
@@ -29,4 +32,4 @@ a code-derived interface reference and a way to check links and metrics at build
 Application screens, installed dependencies, caches and private generated reports
 are outside the page inventory.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

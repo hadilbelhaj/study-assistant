@@ -1,11 +1,14 @@
-# Manual evaluation
+---
+title: "Manual evaluation"
+description: "Use these measurements to separate retrieval coverage from the quality of the final answer."
+---
 
 Use these measurements to separate retrieval coverage from the quality of the final answer.
 
 ## Dataset and method
 
 The local `hybrid-52` run began on 2026-12-24. It used 1,134 indexed chunks,
-the hybrid prompt and the [configured models](config.md). Each question ran
+the hybrid prompt and the [configured models](../config/). Each question ran
 independently. The manual evaluator recorded dense, BM25, hybrid and reranked
 lists on the same questions. Its answer checks used the production prompt and
 a local model review. That review shares the generator's model and can overlook errors.
@@ -60,7 +63,7 @@ general refusal rate.
 the one-based ranks of matching IDs through rank eight. Empty cells mean no match.
 `tools/docs/manual.py` recalculates the tables without exposing answers or PDF text.
 The private originals are `evaluation/manual/runs/hybrid-52/results.json` and
-`checks.json`. See [Run the manual evaluation](../how-to/run-evaluations.md)
+`checks.json`. See [Run the manual evaluation](../../how-to/run-evaluations/)
 for offline verification and the live retrieval command.
 
 These are snapshot scores. A later development replay produced a different
@@ -68,4 +71,4 @@ first-stage ordering while the reranked MRR at ten remained the same to three
 decimal places. Compare per-question IDs and the index version before attributing
 a change to the model.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

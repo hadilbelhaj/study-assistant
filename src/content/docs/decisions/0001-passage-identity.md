@@ -1,4 +1,7 @@
-# 0001 · Keep passages outside the index
+---
+title: "0001 · Keep passages outside the index"
+description: "Preserve the link between a retrieved point and its original PDF."
+---
 
 Preserve the link between a retrieved point and its original PDF.
 
@@ -26,6 +29,6 @@ The operator must manage old points and the processed-document list.
 ## Evidence
 
 `tests/test_ingest.py` checks deterministic IDs, page ranges and JSONL output.
-The [manual evaluation](../reference/evaluation.md) scores exact IDs.
+The [manual evaluation](../../reference/evaluation/) scores exact IDs.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

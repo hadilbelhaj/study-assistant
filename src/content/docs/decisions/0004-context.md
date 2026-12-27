@@ -1,4 +1,7 @@
-# 0004 · Group adjacent evidence and preserve IDs
+---
+title: "0004 · Group adjacent evidence and preserve IDs"
+description: "Keep neighboring course passages readable while retaining their identities."
+---
 
 Keep neighboring course passages readable while retaining their identities.
 
@@ -24,7 +27,7 @@ source list alone cannot establish which member supports a claim.
 
 ## Evidence
 
-`tests/test_context.py` checks source metadata. The [manual Java case](../reference/evaluation.md#answer-checks-and-failure-cases)
+`tests/test_context.py` checks source metadata. The [manual Java case](../../reference/evaluation/#answer-checks-and-failure-cases)
 shows the page-range limitation.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

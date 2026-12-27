@@ -140,13 +140,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
+    title, body = (ROOT / "docs/STYLE.md").read_text(encoding="utf8")[2:].split("\n\n", 1)
+    style = ROOT / "src/content/docs/reference/style.md"
+    description = json.dumps(body.splitlines()[0], ensure_ascii=False)
+    expected = f"---\ntitle: {json.dumps(title)}\ndescription: {description}\n---\n\n{body}"
+    if args.write:
+        style.write_text(expected, encoding="utf8", newline="\n")
+    elif style.read_text(encoding="utf8") != expected:
+        raise SystemExit("Stale style guide. Run python tools/docs/generate.py --write")
     for page, generator in [
         ("config", config),
         ("api-cli", routes),
         ("schemas", schemas),
         ("layout", layout),
     ]:
-        path = ROOT / f"docs/reference/{page}.md"
+        path = ROOT / f"src/content/docs/reference/{page}.md"
         current = path.read_text(encoding="utf8")
         marker = f"<!-- generated:{generator.__name__} -->"
         start, rest = current.split(marker)

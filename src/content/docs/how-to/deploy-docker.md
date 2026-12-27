@@ -1,4 +1,7 @@
-# Deploy with Docker Compose
+---
+title: "Deploy with Docker Compose"
+description: "Start the local web app against a prepared index and keep its databases private."
+---
 
 Start the local web app against a prepared index and keep its databases private.
 
@@ -23,7 +26,7 @@ owns that volume.** Never run two servers against it.
 The base file uses an external volume and `pull_policy: never` for Qdrant. On a
 new machine, first acquire the exact Qdrant image pinned in `docker-compose.yml`
 and create the named volume. An empty volume contains no courses.
-Start Qdrant alone and [index your course](add-course.md) from the host before
+Start Qdrant alone and [index your course](../add-course/) from the host before
 serving questions. Match the collection name in the host and image configurations.
 
 ## Preview the deployment
@@ -52,7 +55,7 @@ Invoke-RestMethod http://127.0.0.1:8000/health/live
 ```
 
 Expect `status` to be `alive`. Issue a private invitation using the
-[operator command](../reference/api-cli.md#operator-commands). Open
+[operator command](../../reference/api-cli/#operator-commands). Open
 [localhost](http://localhost:8000/) in a browser that accepts secure localhost
 cookies, or use your HTTPS entry point. Sign in and ask about an indexed page.
 Compare the cited file and page with your PDF. If downloads were enabled, set
@@ -60,7 +63,7 @@ Compare the cited file and page with your PDF. If downloads were enabled, set
 
 If you change only the app, use the same Compose files you deployed with and
 target `api` with `--no-deps`. Never remove the data volumes to fix a startup
-failure. See [configuration](../reference/config.md) for endpoints and
-[architecture](../explanation/architecture.md) for storage ownership.
+failure. See [configuration](../../reference/config/) for endpoints and
+[architecture](../../explanation/architecture/) for storage ownership.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

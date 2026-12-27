@@ -55,14 +55,15 @@ def check(base, files):
                 continue
             count += 1
             dest = unquote(url.path)
-            target = (page.parent / dest).resolve() if dest else page
+            origin = base if dest.startswith("/") else page.parent
+            target = (origin / dest.lstrip("/")).resolve() if dest else page
             if target.is_dir():
                 target = target / ("README.md" if page.suffix == ".md" else "index.html")
             if not target.is_relative_to(base) or not target.is_file():
-                errors.append(f"{page.name}: missing {ref}")
+                errors.append(f"{page.relative_to(base)}: missing {ref}")
             elif url.fragment and target in documents:
                 if unquote(url.fragment) not in documents[target].anchors:
-                    errors.append(f"{page.name}: missing anchor {ref}")
+                    errors.append(f"{page.relative_to(base)}: missing anchor {ref}")
     print(f"Checked {count} internal references in {len(documents)} pages under {base.name}.")
     return errors
 
@@ -83,9 +84,14 @@ def main():
     )
     errors = check(ROOT, sources)
     errors.extend(check(site, [p for p in site.rglob("*.html") if p.name != "404.html"]))
-    for page in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
-        if page.name in {"PROJECT_CONTEXT.md", "DEVELOPMENT_STATUS.md"}:
-            continue
+    content = ROOT / "src/content/docs"
+    pages = [*content.rglob("*.md"), *content.rglob("*.mdx")]
+    for page in pages:
+        route = page.relative_to(content).with_suffix("")
+        output = site / (route.parent if route.name == "index" else route) / "index.html"
+        if not output.is_file():
+            errors.append(f"Missing generated route for {page.name}")
+    for page in [ROOT / "README.md", ROOT / "docs/STYLE.md", *pages]:
         if not re.search(r"Last verified · \d{4}-\d{2}-\d{2}\s*$", page.read_text(encoding="utf8")):
             errors.append(f"{page.name}: missing verification date")
     if errors:

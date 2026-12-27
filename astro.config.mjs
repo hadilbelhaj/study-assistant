@@ -1,0 +1,32 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+
+export default defineConfig({
+  site: 'https://rag-study-assistant-docs.vercel.app',
+  output: 'static',
+  vite: { envDir: false },
+  integrations: [
+    starlight({
+      title: 'RAG Study Assistant',
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/hadilbelhaj/study-assistant' }],
+      sidebar: [
+        { label: 'Overview', link: '/' },
+        { label: 'Tutorial', items: ['tutorials/first-question'] },
+        { label: 'How-to guides', items: [
+          'how-to/add-course', 'how-to/change-embedding-model', 'how-to/tune-chunking',
+          'how-to/run-evaluations', 'how-to/deploy-docker',
+        ] },
+        { label: 'Reference', items: [
+          'reference/evaluation', 'reference/config', 'reference/api-cli',
+          'reference/schemas', 'reference/layout',
+        ] },
+        { label: 'Explanation', items: [
+          'explanation/architecture', 'explanation/retrieval', 'explanation/trade-offs',
+        ] },
+        { label: 'Decisions', items: [{ autogenerate: { directory: 'decisions' } }] },
+        { label: 'Writing and verification', items: ['reference/style', 'reference/documentation-audit'] },
+      ],
+    }),
+  ],
+});

@@ -1,4 +1,7 @@
-# 0002 · Search dense and sparse vectors in Qdrant
+---
+title: "0002 · Search dense and sparse vectors in Qdrant"
+description: "Give course terminology and paraphrases separate routes into the candidate pool."
+---
 
 Give course terminology and paraphrases separate routes into the candidate pool.
 
@@ -25,7 +28,7 @@ than hybrid search before reranking.
 
 ## Evidence
 
-[Manual retrieval results](../reference/evaluation.md#retrieval-results) compare
+[Manual retrieval results](../../reference/evaluation/#retrieval-results) compare
 all four methods on the same split. `tests/test_retrieval.py` checks filter forwarding.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

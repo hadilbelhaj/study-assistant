@@ -17,11 +17,11 @@ Link to a separate page for any other task.
 
 | Location | Diátaxis type | What belongs here |
 | --- | --- | --- |
-| `docs/tutorials/` | Tutorial | One path from prerequisites to an observable result |
-| `docs/how-to/` | How-to | Steps to achieve one goal, with checks and recovery |
-| `docs/reference/` | Reference | Configuration, interfaces, data contracts and measured results |
-| `docs/explanation/` | Explanation | How a mechanism works and what it costs |
-| `docs/decisions/` | Explanation | One numbered architecture decision, alternatives, consequences and evidence |
+| `src/content/docs/tutorials/` | Tutorial | One path from prerequisites to an observable result |
+| `src/content/docs/how-to/` | How-to | Steps to achieve one goal, with checks and recovery |
+| `src/content/docs/reference/` | Reference | Configuration, interfaces, data contracts and measured results |
+| `src/content/docs/explanation/` | Explanation | How a mechanism works and what it costs |
+| `src/content/docs/decisions/` | Explanation | One numbered architecture decision, alternatives, consequences and evidence |
 
 Treat the README and site index as reference maps. Keep the README quickstart short.
 Link to the full task, decision or evaluation instead of duplicating its steps.
@@ -55,21 +55,26 @@ Terminology follows `schemas.Chunk`, `embed.embed_texts`, `retrieve.retrieve_sta
 
 ## Contributor commands
 
-The documentation job uses Python 3.13 and an isolated environment. It runs on
-pushes and pull requests. From the repository root in that environment, the
-following commands run the same checks.
+Use Node.js 24 and Python 3.13 in a dedicated checkout. The following commands
+download dependencies and replace local `node_modules/` and `dist/` on each run.
+Use a Python virtual environment. Run these checks from the project root.
 
 ```powershell
+npm ci
 python -m pip install -r tools/docs/requirements.txt
 python tools/docs/generate.py
 python tools/docs/manual.py
-python -m mkdocs build --strict --site-dir "$env:TEMP/study-assistant-site"
-python tools/docs/check_links.py "$env:TEMP/study-assistant-site"
+npm run build
+python tools/docs/check_links.py dist
 ```
 
-Expect matching reference and benchmark tables, a successful site build and
-two link counts. Use a dedicated build directory because MkDocs cleans its output.
-The optional `--write` flag on `generate.py` replaces only the marked tables.
-The workflow uploads a site artifact. The separate portfolio site has its own deployment.
+Expect matching reference and benchmark tables, a static build in `dist/` and
+two link counts. The workflow runs on pushes and pull requests. It uploads the
+built site as an artifact. Use `npm run dev` for a local preview. Open the local
+address that Astro prints.
 
-Last verified · 2026-12-26
+Edit this guide in `docs/STYLE.md`. Run `python tools/docs/generate.py --write`
+to refresh the site copy and the marked reference tables. Check the diff before
+committing. Use directory links relative to the rendered page, including a final slash.
+
+Last verified · 2026-12-27

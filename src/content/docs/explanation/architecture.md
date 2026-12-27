@@ -1,4 +1,7 @@
-# Architecture
+---
+title: "Architecture"
+description: "Follow the two paths that turn a course PDF into a cited answer."
+---
 
 Follow the two paths that turn a course PDF into a cited answer.
 
@@ -33,7 +36,7 @@ Docling provenance. `chunk_document` keeps headings and page ranges when availab
 The host runs `scripts.index_qdrant` separately. It reads JSONL, embeds text and
 upserts points. The API never scans the PDF directory at startup. New PDFs,
 changed text and deleted files need an explicit index maintenance plan.
-See [ADR 0001](../decisions/0001-passage-identity.md).
+See [ADR 0001](../../decisions/0001-passage-identity/).
 
 ## What runs for each question
 
@@ -48,7 +51,7 @@ sends up to ten recent messages to Ollama. An empty or failed rewrite falls
 back to the original question. The original wording still determines the
 answer language. Search receives the resulting standalone query.
 
-The [retrieval pipeline](retrieval.md) builds a labeled evidence block.
+The [retrieval pipeline](../retrieval/) builds a labeled evidence block.
 `generate.generate` calls the host Ollama model unless no usable excerpts remain.
 FastAPI returns an answer and matching source metadata. For accounts it saves the
 turn after generation, so a slow model need not hold a database transaction.
@@ -66,4 +69,4 @@ The chat corpus is shared. Account ownership separates history and feedback.
 The chat request schema exposes no per-account document filter. Only share
 courses that all authorized readers may access.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

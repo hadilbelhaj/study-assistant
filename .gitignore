@@ -28,3 +28,9 @@ data/vectorstore/*
 # Eval outputs (keep the question sets, drop run logs)
 eval/*.log
 evaluation/runs/
+
+# Starlight documentation
+node_modules/
+.astro/
+dist/
+.vercel/

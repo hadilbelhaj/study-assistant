@@ -1,4 +1,7 @@
-# Configuration
+---
+title: "Configuration"
+description: "Look up the values read from the repository root, host environment and Compose file."
+---
 
 Look up the values read from the repository root, host environment and Compose file.
 
@@ -52,7 +55,7 @@ limits rather than the lower-level defaults in `qdrant_storage.hybrid_search`.
 The base file publishes only loopback ports 8000 and 6333. Redis data lives
 in `redis_data`. The external volume `qdrant_storage` belongs to one Qdrant
 server at a time. Host and container model caches are independent.
-See [deployment](../how-to/deploy-docker.md).
+See [deployment](../../how-to/deploy-docker/).
 
 ## Registration and invitation access
 
@@ -60,7 +63,7 @@ The default deployment accepts existing accounts and one-time invitations.
 The registration form uses `GET /auth/options`. A true `signup` value confirms
 the flag and credentials path are set. It does not test email delivery.
 
-The Windows [operator script](api-cli.md#operator-commands) writes the Gmail
+The Windows [operator script](../api-cli/#operator-commands) writes the Gmail
 app password outside the repository and copies the SMTP template into a local
 Compose override. Explicitly selecting only the base file omits that override.
 With registration enabled, anyone who can reach the app and verify an address
@@ -77,4 +80,4 @@ five messages per address per hour, 40 per hour overall and 150 per day overall.
 `accounts._consume` allows five verification attempts per ticket. Redis holds
 the challenges. SQLite stores a salted scrypt hash for each account.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

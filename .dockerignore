@@ -14,3 +14,9 @@ notebooks/
 evaluation/
 .pytest_cache/
 .ruff_cache/
+
+# Starlight documentation
+node_modules/
+.astro/
+dist/
+.vercel/

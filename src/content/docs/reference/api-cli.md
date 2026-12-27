@@ -1,4 +1,7 @@
-# API and command line
+---
+title: "API and command line"
+description: "Find the routes, session requirements and operator commands exposed by the project."
+---
 
 Find the routes, session requirements and operator commands exposed by the project.
 
@@ -49,7 +52,7 @@ A ready response does not certify that the required models and chunks exist.
 
 Verification, invitation login, sign-in and logout return 204 on success.
 `api.auth._read` limits form JSON to 2,048 bytes. `accounts.request_code`
-uses a ten-minute challenge. See [schemas](schemas.md) for input limits.
+uses a ten-minute challenge. See [schemas](../schemas/) for input limits.
 
 ## Chat and history
 
@@ -104,11 +107,11 @@ The API container already has the application's dependencies and internal endpoi
 | `.\scripts\setup-gmail.ps1` | Configure local Gmail credentials and the Compose override. Adding `-Activate` recreates the API. Use `-Rotate` to replace credentials. |
 | `docker compose exec -T api python -m rag_study_assistant.verification_email --test-self` | Send a test email to the configured sender. |
 
-The [manual benchmark guide](../how-to/run-evaluations.md) supports both evaluator
+The [manual benchmark guide](../../how-to/run-evaluations/) supports both evaluator
 locations. `evaluate_retrieval` accepts `--split dev` or `--split heldout`.
 `evaluate_answers` supports `--run` and `--report-only`. The reorganized
 `evaluation.manual.evaluate_answers` also supports `--full`, `--docker` and
 `--checkpoint-only`. With that version, `python -m evaluation.manual.evaluate_answers --full --checkpoint-only --run manual-repeat`
 runs the complete set on the host and saves a checkpoint. Keep private runs local.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27

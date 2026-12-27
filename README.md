@@ -2,7 +2,7 @@
 
 Ask a course question in French or English and trace the answer back to a lecture and its PDF pages.
 
-[First question](docs/tutorials/first-question.md) · [Documentation map](docs/index.md) · [API](docs/reference/api-cli.md) · [Evaluation](docs/reference/evaluation.md) · [Portfolio site](https://rag-study-assistant-docs.vercel.app/)
+[First question](src/content/docs/tutorials/first-question.md) · [Documentation map](src/content/docs/index.mdx) · [API](src/content/docs/reference/api-cli.md) · [Evaluation](src/content/docs/reference/evaluation.md) · [Portfolio site](https://rag-study-assistant-docs.vercel.app/)
 
 ## The problem
 
@@ -38,10 +38,10 @@ or populated database volumes.
 
 | Your starting point | Guide |
 | --- | --- |
-| Clean checkout | [Install the answer path and verify a citation](docs/tutorials/first-question.md) |
-| Course PDF | [Parse, index and search a course](docs/how-to/add-course.md) |
-| Prepared course library | [Run the web app in Docker](docs/how-to/deploy-docker.md) |
-| Existing deployment | [Sign-in, chat, feedback and operator commands](docs/reference/api-cli.md) |
+| Clean checkout | [Install the answer path and verify a citation](src/content/docs/tutorials/first-question.md) |
+| Course PDF | [Parse, index and search a course](src/content/docs/how-to/add-course.md) |
+| Prepared course library | [Run the web app in Docker](src/content/docs/how-to/deploy-docker.md) |
+| Existing deployment | [Sign-in, chat, feedback and operator commands](src/content/docs/reference/api-cli.md) |
 
 ## Architecture
 
@@ -65,7 +65,7 @@ flowchart TD
     M --> UI
 ```
 
-[Architecture and storage](docs/explanation/architecture.md) · [Retrieval and citations](docs/explanation/retrieval.md) · [Configuration](docs/reference/config.md)
+[Architecture and storage](src/content/docs/explanation/architecture.md) · [Retrieval and citations](src/content/docs/explanation/retrieval.md) · [Configuration](src/content/docs/reference/config.md)
 
 ## Results
 
@@ -82,21 +82,21 @@ The assistant returned the exact French refusal with no sources on **2/3**
 missing-evidence questions. The third answer acknowledged the gap in English.
 These measurements describe one saved run. They do not measure answer accuracy.
 
-[Results and failures](docs/reference/evaluation.md) · [Verify the numbers](docs/how-to/run-evaluations.md) · [Public rank snapshot](tools/docs/hybrid-52.csv)
+[Results and failures](src/content/docs/reference/evaluation.md) · [Verify the numbers](src/content/docs/how-to/run-evaluations.md) · [Public rank snapshot](tools/docs/hybrid-52.csv)
 
 ## Key decisions
 
-- [Preserve passage IDs](docs/decisions/0001-passage-identity.md) so you can compare retrieved evidence with the source PDF.
-- [Combine dense and BM25 search](docs/decisions/0002-hybrid-search.md) and [blend Qwen ranks](docs/decisions/0003-rank-blend.md) before selecting context.
-- [Group adjacent chunks](docs/decisions/0004-context.md) while keeping each member ID.
-- [Separate account history from sessions](docs/decisions/0005-local-state.md) and keep Ollama on the host.
+- [Preserve passage IDs](src/content/docs/decisions/0001-passage-identity.md) so you can compare retrieved evidence with the source PDF.
+- [Combine dense and BM25 search](src/content/docs/decisions/0002-hybrid-search.md) and [blend Qwen ranks](src/content/docs/decisions/0003-rank-blend.md) before selecting context.
+- [Group adjacent chunks](src/content/docs/decisions/0004-context.md) while keeping each member ID.
+- [Separate account history from sessions](src/content/docs/decisions/0005-local-state.md) and keep Ollama on the host.
 
 ## Known limitations
 
 A model can omit citations or cite the wrong source. A merged page range can
 span gaps. The fallback sentence is fixed in French. The API serializes generation
 within each process. All signed-in users search the same course library.
-Review the [trade-offs](docs/explanation/trade-offs.md) before sharing a deployment.
+Review the [trade-offs](src/content/docs/explanation/trade-offs.md) before sharing a deployment.
 
 The [evaluation directory](evaluation/README.md) includes the manual benchmark.
 The current working tree separates `evaluation/manual/` from the ongoing

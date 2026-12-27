@@ -1,4 +1,7 @@
-# Data schemas
+---
+title: "Data schemas"
+description: "Look up the stored passage fields and request and response shapes."
+---
 
 Look up the stored passage fields and request and response shapes.
 
@@ -147,4 +150,4 @@ a new default for every instance.
   and feedback. Expiry is measured from creation. `history.AccountHistory`
   excludes expired or unowned chats even before the next cleanup.
 
-Last verified · 2026-12-26
+Last verified · 2026-12-27
