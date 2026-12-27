@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from evaluation import answer_checks, answer_report
-from evaluation import evaluate_answers as bench
+from evaluation.manual import answer_checks, answer_report
+from evaluation.manual import evaluate_answers as bench
 
 
 def test_metrics_at_cutoff():
@@ -94,9 +94,10 @@ def test_mock_benchmark_and_recovery(tmp_path, monkeypatch):
 
     questions = bench.load_questions(bench.HERE / "questions.json")
     assert len(questions) == 19
-    (tmp_path / "evaluation").mkdir()
-    (tmp_path / "evaluation/questions.json").write_text(json.dumps(questions), encoding="utf8")
-    monkeypatch.setattr(bench, "HERE", tmp_path / "evaluation")
+    manual = tmp_path / "evaluation" / "manual"
+    manual.mkdir(parents=True)
+    (manual / "questions.json").write_text(json.dumps(questions), encoding="utf8")
+    monkeypatch.setattr(bench, "HERE", manual)
     # Keep the real provenance checks while substituting the test directory.
     (tmp_path / "src/rag_study_assistant").mkdir(parents=True, exist_ok=True)
     for name in (
@@ -177,7 +178,7 @@ def test_mock_benchmark_and_recovery(tmp_path, monkeypatch):
     assert bench.main() == 1
     assert bench.main() == 0
     assert calls == ["answer"] * 19 + ["review"] * 20
-    path = tmp_path / "evaluation/runs/baseline/results.json"
+    path = tmp_path / "evaluation/manual/runs/baseline/results.json"
     data = json.loads(path.read_text("utf8"))
     first = data["cases"][0]
     assert first["generation"]["invalid_ids"] == ["S99"]

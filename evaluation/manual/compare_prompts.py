@@ -8,9 +8,9 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from evaluation.comparison_report import write_comparison
-from evaluation.evaluate_answers import HERE, digest, save, stats
-from evaluation.evaluate_retrieval import load_questions
+from evaluation.manual.comparison_report import write_comparison
+from evaluation.manual.evaluate_answers import HERE, digest, save, stats
+from evaluation.manual.evaluate_retrieval import load_questions
 from rag_study_assistant.generate import SYSTEM_PROMPT, USER_TEMPLATE
 from rag_study_assistant.ollama_client import get_ollama_client
 

@@ -1,4 +1,4 @@
-"""Resumable development benchmark. Run from the repository root with -m."""
+"""Resumable answer benchmark. Use --full for both splits and missing-evidence cases."""
 
 import argparse
 import gc
@@ -7,6 +7,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import time
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -16,11 +17,12 @@ from unittest.mock import patch
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from evaluation.answer_checks import citation_ids
-from evaluation.answer_report import write_report
-from evaluation.evaluate_retrieval import K_VALUES, calculate_metrics, load_questions
+from evaluation.manual.answer_checks import citation_ids
+from evaluation.manual.answer_report import write_report
+from evaluation.manual.evaluate_retrieval import K_VALUES, calculate_metrics, load_questions
 from rag_study_assistant.config import get_config
 from rag_study_assistant.context import build_context
+from rag_study_assistant.schemas import EvaluationExample
 
 HERE = Path(__file__).resolve().parent
 STAGES = ("dense", "bm25", "rrf", "reranked")
@@ -74,6 +76,31 @@ def save(path: Path, data: dict):
 
 def digest(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()
+
+
+def full_questions() -> list[dict]:
+    """Keep the split and answerability labels out of the model input."""
+    from rag_study_assistant.generate import SYSTEM_PROMPT
+
+    snapshot = (HERE / "prompts/hybrid_v1.txt").read_text("utf8").strip()
+    if SYSTEM_PROMPT != snapshot:
+        raise ValueError("The production prompt no longer matches hybrid_v1.txt.")
+    questions = json.loads((HERE / "questions.json").read_text("utf8"))
+    seen = set()
+    for q in questions:
+        example = EvaluationExample.model_validate(q)
+        if example.id in seen or q["split"] not in {"dev", "heldout"}:
+            raise ValueError(f"Duplicate ID or invalid split for {example.id}")
+        if set(example.relevant_chunk_ids) != set(q["evidence"]):
+            raise ValueError(f"Inconsistent evidence for {example.id}")
+        seen.add(example.id)
+    if not all(
+        any(q["split"] == split and q["answerable"] is expected for q in questions)
+        for split in ("dev", "heldout")
+        for expected in (True, False)
+    ):
+        raise ValueError("Both splits need answerable and missing-evidence cases.")
+    return sorted(questions, key=lambda q: (not q["answerable"], q["split"], q["id"]))
 
 
 def metrics(points: list[dict], labels: set[str]) -> dict:
@@ -132,7 +159,7 @@ def prepare(questions):
     for name in [cfg.embedding.model, cfg.reranker.model]:
         ref = Path(HF_HUB_CACHE) / ("models--" + name.replace("/", "--")) / "refs/main"
         revisions[name] = ref.read_text().strip() if ref.exists() else "unknown"
-    files = HERE.parent / "src/rag_study_assistant"
+    files = HERE.parents[1] / "src/rag_study_assistant"
     sources = ["retrieve", "reranker", "embed", "qdrant_storage", "context", "generate", "language"]
     metadata = {
         "config": config,
@@ -209,7 +236,11 @@ def trace(q, client):
         "stages": stages,
         "payloads": payloads,
         "chunks": chunks,
-        "metrics": {s: metrics(stages[s], set(q["relevant_chunk_ids"])) for s in STAGES},
+        "metrics": (
+            {s: metrics(stages[s], set(q["relevant_chunk_ids"])) for s in STAGES}
+            if q["answerable"]
+            else {}
+        ),
         **build_context(chunks),
     }
 
@@ -303,7 +334,7 @@ def progress(path: Path, data: dict, stage: str, run):
             continue
         if stage == "generation" and "retrieval" not in row:
             continue
-        if stage == "review" and "generation" not in row:
+        if stage == "review" and ("generation" not in row or not row["case"]["answerable"]):
             continue
         q = row["case"]
         print(f"[{i:02}/{len(data['cases'])}] {q['id']}  {stage}", flush=True)
@@ -318,7 +349,14 @@ def progress(path: Path, data: dict, stage: str, run):
 
 
 def evaluate(path, data, client):
-    progress(path, data, "retrieval", lambda row: trace(row["case"], client))
+    if any("retrieval" not in row for row in data["cases"]):
+        progress(path, data, "retrieval", lambda row: trace(row["case"], client))
+        release_models()
+    progress(path, data, "generation", lambda r: answer(r["case"], r["retrieval"]))
+    progress(path, data, "review", lambda r: review(r["case"], r["retrieval"], r["generation"]))
+
+
+def release_models():
     # Release local transformer weights before Ollama needs the GPU.
     from rag_study_assistant.embed import get_embedding_model
     from rag_study_assistant.reranker import get_reranker_model
@@ -330,15 +368,66 @@ def evaluate(path, data, client):
 
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
-    progress(path, data, "generation", lambda r: answer(r["case"], r["retrieval"]))
-    progress(path, data, "review", lambda r: review(r["case"], r["retrieval"], r["generation"]))
+
+
+def finished(row):
+    return "review" in row if row["case"].get("answerable", True) else "generation" in row
+
+
+def docker_evaluation(folder: Path) -> int:
+    """Use the existing CUDA image for inference and the host browser for reports."""
+    root = HERE.parents[1]
+    # Only the run directory needs write access in the checkout.
+    folder.mkdir(parents=True, exist_ok=True)
+    command = [
+        "docker",
+        "compose",
+        "-f",
+        "docker-compose.yml",
+        "run",
+        "--rm",
+        "--no-deps",
+        "--pull",
+        "never",
+        "-T",
+        "-e",
+        "PYTHONPATH=/app/src",
+        "-e",
+        "HF_HUB_OFFLINE=1",
+    ]
+    for source in (root / "src", root / "config.yaml", HERE, folder):
+        target = source.relative_to(root).as_posix()
+        mode = "rw" if source == folder else "ro"
+        command.extend(["-v", f"{source.as_posix()}:/app/{target}:{mode}"])
+    command.extend(
+        [
+            "api",
+            "python",
+            "-B",
+            "-u",
+            "-m",
+            "evaluation.manual.evaluate_answers",
+            "--full",
+            "--run",
+            folder.name,
+            "--checkpoint-only",
+        ]
+    )
+    return subprocess.run(command, cwd=root, check=False).returncode
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", default="baseline", help="New name for a fresh run")
-    parser.add_argument("--report-only", action="store_true", help="Rebuild from local JSON")
+    parser.add_argument("--run", help="Checkpoint name. Defaults to hybrid-52 with --full.")
+    parser.add_argument("--full", action="store_true", help="Run all cases with hybrid_v1")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--report-only", action="store_true", help="Rebuild from local JSON")
+    mode.add_argument("--docker", action="store_true", help="Use the Compose GPU image with --full")
+    mode.add_argument("--checkpoint-only", action="store_true", help="Export reports separately")
     args = parser.parse_args()
+    if args.docker and not args.full:
+        parser.error("--docker requires --full")
+    args.run = args.run or ("hybrid-52" if args.full else "baseline")
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", args.run):
         parser.error("Choose a simple run name, e.g. baseline-2")
     folder = HERE / "runs" / args.run
@@ -346,19 +435,43 @@ def main() -> int:
     data = json.loads(path.read_text("utf8")) if path.exists() else None
     if args.report_only and not data:
         parser.error(f"No checkpoint at {path}")
+    if data and (not args.report_only or args.full) and args.full != data.get("full", False):
+        parser.error("Checkpoint scope differs. Choose a new --run name or the original scope.")
+    pending = not data or not all(map(finished, data["cases"]))
+    if args.full and not args.report_only:
+        questions = full_questions()
+        if data and [row["case"] for row in data["cases"]] != questions:
+            parser.error("Dataset changed. Use a fresh --run name or --report-only.")
+        if (
+            data
+            and data["metadata"]["prompts"]["system"]
+            != (HERE / "prompts/hybrid_v1.txt").read_text("utf8").strip()
+        ):
+            parser.error("Prompt changed. Use a fresh --run name or --report-only.")
     interrupted = False
-    if not args.report_only and (not data or any("review" not in r for r in data["cases"])):
+    if pending and args.docker:
+        status = docker_evaluation(folder)
+        if status:
+            print("Docker evaluation did not finish. Repeat the same command to resume.")
+            if path.is_file():
+                print(f"Export saved progress with --full --run {args.run} --report-only")
+            return status
+        data = json.loads(path.read_text("utf8"))
+    elif pending and not args.report_only:
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
-        questions = load_questions(HERE / "questions.json")
-        print(f"Checking local services for {len(questions)} development cases...", flush=True)
+        if not args.full:
+            questions = load_questions(HERE / "questions.json")
+        print(f"Checking local services for {len(questions)} questions...", flush=True)
         meta, client, labels = prepare(questions)
         if data and data["metadata"] != meta:
+            client.close()
             parser.error("Inputs changed. Choose a fresh --run name or use --report-only.")
         folder.mkdir(parents=True, exist_ok=True)
         if not data:
             data = {
                 "run": args.run,
+                "full": args.full,
                 "started": datetime.now(UTC).isoformat(),
                 "metadata": meta,
                 "labeled_payloads": labels,
@@ -372,12 +485,13 @@ def main() -> int:
             print("Stopped. Rendering the saved progress.")
         finally:
             client.close()
-    complete = sum("review" in row for row in data["cases"])
-    print(f"{complete}/{len(data['cases'])} reviewed. Checkpoint: {path}")
-    if not write_report(folder, data):
-        print("PDF export unavailable. Open report.html and print to PDF, or use --report-only.")
-        return 1
-    print(f"PDF: {folder / 'report.pdf'}")
+    complete = sum(map(finished, data["cases"]))
+    print(f"{complete}/{len(data['cases'])} completed. Checkpoint: {path}")
+    if not args.checkpoint_only:
+        if not write_report(folder, data):
+            print("PDF export unavailable. Open report.html or retry with --report-only.")
+            return 1
+        print(f"PDF: {folder / 'report.pdf'}")
     if interrupted or complete < len(data["cases"]):
         print("Partial run. Repeat the original command to resume.")
         return 1

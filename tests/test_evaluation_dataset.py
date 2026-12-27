@@ -9,12 +9,12 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 import pytest
 
-from evaluation import evaluate_abstention
-from evaluation.evaluate_retrieval import load_questions
+from evaluation.manual import evaluate_abstention
+from evaluation.manual.evaluate_retrieval import load_questions
 from rag_study_assistant.schemas import EvaluationExample
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASET = ROOT / "evaluation/questions.json"
+DATASET = ROOT / "evaluation/manual/questions.json"
 CASES = json.loads(DATASET.read_text(encoding="utf-8"))
 
 

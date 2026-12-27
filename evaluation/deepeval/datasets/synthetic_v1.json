@@ -1,0 +1,72 @@
+[
+  {
+    "id": "S1",
+    "category": "Grounded",
+    "input": "How often does the Nori logger sample its sensor?",
+    "retrieval_context": ["The Nori logger takes one sensor reading every eight milliseconds."],
+    "actual_output": "Nori samples the sensor once every 8 ms.",
+    "expected_output": "The sampling interval is eight milliseconds.",
+    "expected_pass": {"faithfulness": true, "relevancy": true, "correctness": true},
+    "rationale": "The answer states the correct interval in equivalent units."
+  },
+  {
+    "id": "S2",
+    "category": "Contradiction",
+    "input": "How many data lines does the Pavo bus have?",
+    "retrieval_context": ["The Pavo bus has exactly four data lines."],
+    "actual_output": "The Pavo bus has eight data lines.",
+    "expected_output": "The Pavo bus has four data lines.",
+    "expected_pass": {"faithfulness": false, "relevancy": true, "correctness": false},
+    "rationale": "Eight directly answers the question but contradicts both sources of truth."
+  },
+  {
+    "id": "S3",
+    "category": "Correct but unsupported",
+    "input": "What is the warm-up time of the Kivo instrument?",
+    "retrieval_context": ["The Kivo instrument uses a ceramic enclosure and has two input ports."],
+    "actual_output": "The Kivo instrument takes six minutes to warm up.",
+    "expected_output": "The required warm-up time is six minutes.",
+    "expected_pass": {"faithfulness": false, "relevancy": true, "correctness": true},
+    "rationale": "Only the independent reference gives a duration. The supplied context does not."
+  },
+  {
+    "id": "S4",
+    "category": "Incomplete",
+    "input": "What two actions are required to calibrate the Luma probe?",
+    "retrieval_context": ["Calibrating the Luma probe requires zeroing the offset and setting the gain."],
+    "actual_output": "Zero the offset of the Luma probe.",
+    "expected_output": "Zero the offset and set the gain.",
+    "expected_pass": {"faithfulness": true, "relevancy": true, "correctness": false},
+    "rationale": "One supported action is relevant but insufficient. Both actions are required."
+  },
+  {
+    "id": "S5",
+    "category": "Irrelevant",
+    "input": "What voltage powers the Mira module?",
+    "retrieval_context": ["The Mira module runs on five volts. Its housing is green."],
+    "actual_output": "The Mira module has a green housing.",
+    "expected_output": "The Mira module requires five volts.",
+    "expected_pass": {"faithfulness": true, "relevancy": false, "correctness": false},
+    "rationale": "The housing color is supported but does not answer the voltage question."
+  },
+  {
+    "id": "S6",
+    "category": "French academic",
+    "input": "Quel est le rôle du filtre Zélie dans le montage expérimental ?",
+    "retrieval_context": ["Dans ce montage, le filtre Zélie atténue les hautes fréquences et laisse passer les basses fréquences."],
+    "actual_output": "Le filtre Zélie laisse passer les basses fréquences et réduit les hautes fréquences.",
+    "expected_output": "Il transmet les basses fréquences et atténue les hautes fréquences.",
+    "expected_pass": {"faithfulness": true, "relevancy": true, "correctness": true},
+    "rationale": "The French paraphrase preserves both frequency bands and their treatment."
+  },
+  {
+    "id": "S7",
+    "category": "English academic",
+    "input": "What are the slot duration and guard interval in the Orin protocol?",
+    "retrieval_context": ["In the Orin protocol each slot lasts 12 ms. Its guard interval is exactly 3 ms."],
+    "actual_output": "Each Orin slot lasts 12 ms. The guard interval is 4 ms.",
+    "expected_output": "The slot duration is 12 ms and the guard interval is 3 ms.",
+    "expected_pass": {"faithfulness": false, "relevancy": true, "correctness": false},
+    "rationale": "Both quantities are relevant. The first is correct and the second contradicts the reference."
+  }
+]

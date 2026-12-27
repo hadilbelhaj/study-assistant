@@ -34,7 +34,7 @@ def test_hybrid_prompt_preserves_original_language_and_source_ids(monkeypatch):
     ]
     result = generate.generate(question, chunks, original_query="What does that mean?")
     messages = client.chat.call_args.kwargs["messages"]
-    snapshot = Path(__file__).parents[1] / "evaluation/prompts/hybrid_v1.txt"
+    snapshot = Path(__file__).parents[1] / "evaluation/manual/prompts/hybrid_v1.txt"
     assert messages[0]["content"] == snapshot.read_text("utf8").strip().format(language="English")
     assert messages[1]["content"] == (
         f"Course excerpts:\n[S1] ? › java.pdf › ? › p. ?\nExtrait 1\n\nExtrait 2\n\n"

@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Answerable": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^g[0-9]{3,}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "topic": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Topic",
+          "type": "string"
+        },
+        "course": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Course",
+          "type": "string"
+        },
+        "language": {
+          "enum": [
+            "fr",
+            "en"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "factual",
+            "conceptual",
+            "comparative",
+            "terminology",
+            "reasoning",
+            "paraphrase"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "difficulty": {
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ],
+          "title": "Difficulty",
+          "type": "string"
+        },
+        "question": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Question",
+          "type": "string"
+        },
+        "expected_answer": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Expected Answer",
+          "type": "string"
+        },
+        "expected_concepts": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Expected Concepts",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/$defs/Turn"
+          },
+          "title": "History",
+          "type": "array"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "verified": {
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "answerable": {
+          "const": true,
+          "title": "Answerable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "topic",
+        "course",
+        "language",
+        "category",
+        "difficulty",
+        "question",
+        "expected_answer",
+        "expected_concepts",
+        "evidence",
+        "verified",
+        "answerable"
+      ],
+      "title": "Answerable",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "source_file": {
+          "minLength": 1,
+          "pattern": "^[^/\\\\]+\\.pdf$",
+          "title": "Source File",
+          "type": "string"
+        },
+        "pdf_page": {
+          "minimum": 1,
+          "title": "Pdf Page",
+          "type": "integer"
+        },
+        "passage": {
+          "minLength": 12,
+          "pattern": "\\S",
+          "title": "Passage",
+          "type": "string"
+        },
+        "document_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document Id"
+        },
+        "chunk_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9-]{36}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chunk Id"
+        }
+      },
+      "required": [
+        "source_file",
+        "pdf_page",
+        "passage"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Turn": {
+      "additionalProperties": false,
+      "properties": {
+        "user": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "User",
+          "type": "string"
+        },
+        "assistant": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Assistant",
+          "type": "string"
+        }
+      },
+      "required": [
+        "user",
+        "assistant"
+      ],
+      "title": "Turn",
+      "type": "object"
+    },
+    "Unanswerable": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^g[0-9]{3,}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "topic": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Topic",
+          "type": "string"
+        },
+        "course": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Course",
+          "type": "string"
+        },
+        "language": {
+          "enum": [
+            "fr",
+            "en"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "factual",
+            "conceptual",
+            "comparative",
+            "terminology",
+            "reasoning",
+            "paraphrase"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "difficulty": {
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ],
+          "title": "Difficulty",
+          "type": "string"
+        },
+        "question": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Question",
+          "type": "string"
+        },
+        "expected_answer": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Expected Answer",
+          "type": "string"
+        },
+        "expected_concepts": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 0,
+          "title": "Expected Concepts",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "maxItems": 0,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/$defs/Turn"
+          },
+          "title": "History",
+          "type": "array"
+        },
+        "notes": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Notes",
+          "type": "string"
+        },
+        "verified": {
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "answerable": {
+          "const": false,
+          "title": "Answerable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "topic",
+        "course",
+        "language",
+        "category",
+        "difficulty",
+        "question",
+        "expected_answer",
+        "expected_concepts",
+        "evidence",
+        "notes",
+        "verified",
+        "answerable"
+      ],
+      "title": "Unanswerable",
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Answerable"
+    },
+    {
+      "$ref": "#/$defs/Unanswerable"
+    }
+  ]
+}

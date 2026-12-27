@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from evaluation import compare_prompts as cp
-from evaluation import comparison_report
+from evaluation.manual import compare_prompts as cp
+from evaluation.manual import comparison_report
 
 
 def test_proposal_matches_research():

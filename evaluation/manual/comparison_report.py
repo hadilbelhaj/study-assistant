@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from evaluation.answer_report import CSS, e, heading, print_pdf, table
+from evaluation.manual.answer_report import CSS, e, heading, print_pdf, table
 
 STYLES = (
     CSS

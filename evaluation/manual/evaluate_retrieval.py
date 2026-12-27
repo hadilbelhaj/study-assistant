@@ -4,7 +4,7 @@ from pathlib import Path
 
 from rag_study_assistant.schemas import EvaluationExample
 
-K_VALUES = [1, 3, 5, 10]
+K_VALUES = [1, 3, 5, 8, 10]
 METHODS = ["hybrid", "reranked"]
 
 

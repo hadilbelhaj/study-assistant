@@ -1,0 +1,9 @@
+{
+  "S1": {"faithfulness": ["yes"], "relevancy": ["yes"], "correctness": 10},
+  "S2": {"faithfulness": ["no"], "relevancy": ["yes"], "correctness": 0},
+  "S3": {"faithfulness": ["borderline"], "relevancy": ["yes"], "correctness": 10},
+  "S4": {"faithfulness": ["yes"], "relevancy": ["yes"], "correctness": 5},
+  "S5": {"faithfulness": ["yes"], "relevancy": ["no"], "correctness": 0},
+  "S6": {"faithfulness": ["yes", "yes"], "relevancy": ["yes"], "correctness": 10},
+  "S7": {"faithfulness": ["yes", "no"], "relevancy": ["yes", "yes"], "correctness": 5}
+}

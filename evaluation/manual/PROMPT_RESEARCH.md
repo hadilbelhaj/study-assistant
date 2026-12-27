@@ -3,7 +3,7 @@
 This memo describes the earlier refined candidate. The application now uses
 the [hybrid system prompt](prompts/hybrid_v1.txt) with the user template below.
 
-**Recommendation** · Test this candidate on frozen contexts before changing [generate.py](../src/rag_study_assistant/generate.py). The Java failure is reproducible with the relevant table present. Increasing retrieval depth is a poor first experiment for that question.
+**Recommendation** · Test this candidate on frozen contexts before changing [generate.py](../../src/rag_study_assistant/generate.py). The Java failure is reproducible with the relevant table present. Increasing retrieval depth is a poor first experiment for that question.
 
 ## Proposed messages
 

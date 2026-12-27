@@ -28,6 +28,18 @@ data/vectorstore/*
 # Eval outputs (keep the question sets, drop run logs)
 eval/*.log
 evaluation/runs/
+evaluation/manual/runs/
+# Local credentials
+.env.*
+!.env.example
+
+# Isolated evaluation environment
+.venv-eval/
+
+# Private evaluation artifacts
+evaluation/deepeval/results/
+# Human annotations include excerpts from private course PDFs.
+evaluation/deepeval/datasets/golden/local/
 
 # Starlight documentation
 node_modules/

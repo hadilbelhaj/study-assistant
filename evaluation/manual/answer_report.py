@@ -1,5 +1,6 @@
 """Local, printable answer audit. This module never calls an inference service."""
 
+import csv
 import json
 import os
 import shutil
@@ -9,13 +10,13 @@ from html import escape
 from pathlib import Path
 from statistics import mean
 
-from evaluation.answer_checks import audit, chunk_ids
+from evaluation.manual.answer_checks import audit, chunk_ids, page_spans
 
 DIMENSIONS = ["relevance", "correctness", "completeness", "faithfulness", "citation_support"]
 STAGES = ["dense", "bm25", "rrf", "reranked"]
 CSS = """
 @page { size:A4; margin:17mm 15mm 16mm;
-  @bottom-left {content:"COURSE EVALUATION    /    DEVELOPMENT"; color:#506784; font:8pt Arial}
+  @bottom-left {content:"RAG STUDY ASSISTANT    /    ANSWER AUDIT"; color:#506784; font:8pt Arial}
   @bottom-right {content:counter(page); color:#506784; font:9pt Arial} }
 * {box-sizing:border-box; print-color-adjust:exact}
 body {font:10pt/1.4 'Segoe UI',Arial,sans-serif; color:#182f49; margin:0; overflow-wrap:anywhere}
@@ -66,7 +67,114 @@ def heading(label, title):
     return f"<section><header>{e(label)}</header><h1>{e(title)}</h1>"
 
 
-def overview(data):
+def outcome(value):
+    if value is None:
+        return "—"
+    return "Pass" if value else "Fail"
+
+
+def full_overview(data):
+    from rag_study_assistant.generate import NO_ANSWER
+
+    cases = data["cases"]
+    controls = [r for r in cases if not r["case"]["answerable"]]
+    parts = [
+        heading(f"Study assistant   /   {data['run']}", "Hybrid prompt evaluation"),
+        f"<p>{e(data['started'])} · {len(cases)} single-turn questions · No history</p>",
+        "<p>Development questions were used to improve the system. Held-out questions "
+        "measure how well those choices transfer. Keep the two groups separate.</p>",
+    ]
+    splits = []
+    for key, name in (("dev", "Development"), ("heldout", "Held-out")):
+        rows = [r for r in cases if r["case"]["split"] == key and r["case"]["answerable"]]
+        splits.append((name, rows))
+
+    if any("generation" not in r or (r["case"]["answerable"] and "review" not in r) for r in cases):
+        parts.append("<p class=warn>Partial run. Averages use completed stages only.</p>")
+
+    parts.append("<h2>Answerable questions</h2>")
+    summary = []
+    scores = []
+    for name, rows in splits:
+        traces = [r["retrieval"] for r in rows if "retrieval" in r]
+        answers = [r["generation"] for r in rows if "generation" in r]
+        reviews = [r["review"] for r in rows if "review" in r]
+        scores.append([name, *[avg([r[d] for r in reviews]) for d in DIMENSIONS]])
+        summary.append(
+            [
+                name,
+                len(rows),
+                len(traces),
+                len(answers),
+                len(reviews),
+                avg([t["metrics"]["reranked"]["recall@8"] for t in traces]),
+                avg([r["checks"]["context_recall"] for r in rows if "retrieval" in r]),
+                sum(a["answer"].strip() == NO_ANSWER for a in answers),
+            ]
+        )
+    parts.append(
+        table(
+            [
+                "Group",
+                "Cases",
+                "Retrieved",
+                "Answers",
+                "Reviews",
+                "Recall@8",
+                "Prompt recall",
+                "Exact refusals",
+            ],
+            summary,
+        )
+    )
+    parts.append(
+        "<p class=note>Recall@8 measures labeled evidence after reranking. Prompt recall "
+        "checks what reached the context after deduplication and budgeting. "
+        "An exact refusal here means an answerable question received the fallback.</p>"
+    )
+    parts.append("<h2>Provisional answer scores · model review, 0–2</h2>")
+    parts.append(table(["Group", *[d.replace("_", " ").title() for d in DIMENSIONS]], scores))
+    parts.append("<h2>Missing evidence</h2>")
+    passed = sum(r["checks"].get("application_pass") is True for r in controls)
+    completed = sum("generation" in r for r in controls)
+    raw = [r["checks"]["model_pass"] for r in controls if r["checks"].get("model_pass") is not None]
+    app_rate = f"{passed}/{completed} passed" if completed else "pending"
+    raw_rate = f"{sum(raw)}/{len(raw)} exact replies" if raw else "no completed calls"
+    parts.append(
+        f"<p>Application · {app_rate} ({len(controls)} planned). Raw model · {raw_rate}.</p>"
+    )
+    parts.append(
+        table(
+            ["ID", "Split", "Raw model", "Application", "Returned sources"],
+            [
+                [
+                    r["case"]["id"],
+                    r["case"]["split"],
+                    outcome(r["checks"].get("model_pass")),
+                    outcome(r["checks"].get("application_pass")),
+                    len(r["generation"]["sources"]) if "generation" in r else None,
+                ]
+                for r in controls
+            ],
+        )
+    )
+    parts.append(
+        f"<p>The required reply in both languages is “{e(NO_ANSWER)}” with zero sources. "
+        "A dash means no result or no model call. Review other wording manually. "
+        "These questions are excluded from retrieval and answer-quality averages.</p>"
+        "<h2>Manual review</h2><p>Grade the answers against their references and excerpts "
+        "in manual_review.csv. Use 0 for failed, 1 for mixed and 2 for good. "
+        "Check completeness against every expected concept, faithfulness against the "
+        "prompt and citation support against each cited passage. "
+        "For missing evidence, mark abstention pass or fail and leave scores blank. "
+        "The model also grades its own answers. Treat its scores as provisional.</p></section>"
+    )
+    for name, rows in splits:
+        parts.append(overview({**data, "cases": rows}, name))
+    return "".join(parts)
+
+
+def overview(data, name="Development"):
     cases = data["cases"]
     meta = data["metadata"]
     cfg = meta["config"]
@@ -78,8 +186,8 @@ def overview(data):
     missing = sum(len(c.get("missing_ids", [])) for c in checks)
     traces = [row["retrieval"] for row in cases if "retrieval" in row]
     parts = [
-        heading(f"Study assistant   /   {data['run']}", "Retrieval and answer quality"),
-        f"<p>{e(data['started'])} · Development split · Answerable questions only</p>",
+        heading(f"Study assistant   /   {data['run']}", f"{name} · Retrieval and answers"),
+        f"<p>{e(data['started'])} · Answerable questions only</p>",
     ]
     if len(done) != len(cases):
         parts.append("<p class=warn>Partial results. Each section uses successful cases only.</p>")
@@ -113,7 +221,7 @@ def overview(data):
                     for m in ("hit", "mrr", "recall", "precision", "ndcg")
                 ]
                 for stage in STAGES
-                for k in (1, 3, 5, 10)
+                for k in ((1, 5, 8, 10) if data.get("full") else (1, 3, 5, 10))
             ],
         )
     )
@@ -147,9 +255,7 @@ def overview(data):
         f"<br>Collection · {e(cfg['qdrant']['collection'])} · {e(meta['points'])} points "
         "· No history or rewriting</p></section>"
     )
-    parts.append(
-        heading("Review guide", "Question index").replace("<section>", "<section class=index>")
-    )
+    parts.append(heading(name, "Question index").replace("<section>", "<section class=index>"))
     parts.append(
         "<p>RRF and rerank show recall at 5. Prompt shows recall across all chunks in the "
         "assembled source blocks. Model scores below are unadjusted.</p>"
@@ -216,13 +322,18 @@ def overview(data):
 def case_pages(row, labels):
     q = row["case"]
     checks = row["checks"] if "checks" in row else audit(row)
-    tag = f"{q['id']}   /   {q['course']}   /   {q['language']}"
+    tag = f"{q['id']}   /   {q['split']}   /   {q['course']}   /   {q['language']}"
     gen, judge, trace = row.get("generation"), row.get("review"), row.get("retrieval")
     parts = [heading(tag, q["question"])]
     if "error" in row:
         parts.append(f"<p class=warn>{e(row['error'])}</p>")
     if gen:
         parts.append(f"<h2>Generated answer</h2><div class=answer>{e(gen['answer'])}</div>")
+        if "raw_answer" in gen and gen["raw_answer"].strip() != gen["answer"]:
+            parts.append(
+                f"<h3>Before application cleanup</h3><div class=reference>"
+                f"{e(gen['raw_answer'])}</div>"
+            )
         parts.append(
             f"<p class=note>Prompt tokens · {e(gen.get('prompt_eval_count'))} / "
             f"{e(gen.get('options', {}).get('num_ctx'))} &nbsp; Output tokens · "
@@ -237,7 +348,15 @@ def case_pages(row, labels):
         parts.append("<p class=warn>Answer pending or unavailable.</p>")
     parts.append(f"<h2>Reference answer</h2><div class=reference>{e(q['expected_answer'])}</div>")
     parts.append(f"<p>{e(q['grading_rationale'])}</p>")
-    if judge:
+    if not q.get("answerable", True):
+        parts.append("<h2>Missing evidence · deterministic check</h2>")
+        if gen:
+            parts.append(
+                f"<p>Raw model · {outcome(checks['model_pass'])} &nbsp; "
+                f"Application · {outcome(checks['application_pass'])} &nbsp; "
+                f"Sources returned · {len(gen['sources'])}</p>"
+            )
+    elif judge:
         parts.append("<h2>Provisional model review</h2>")
         parts.append(
             table(
@@ -250,41 +369,43 @@ def case_pages(row, labels):
         )
     else:
         parts.append("<p class=warn>Model review pending or unavailable.</p>")
-    parts.append(
-        table(
-            ["Expected concept", "Model review", "Answer quote", "Check discrepancy"],
-            [
+    if q["expected_concepts"]:
+        parts.append(
+            table(
+                ["Expected concept", "Model review", "Answer quote", "Check discrepancy"],
                 [
-                    c["concept"],
-                    c["judge"],
-                    c["quote"] or None,
-                    c["check"] if c["check"] != c["judge"] else None,
+                    [
+                        c["concept"],
+                        c["judge"],
+                        c["quote"] or None,
+                        c["check"] if c["check"] != c["judge"] else None,
+                    ]
+                    for c in checks["concepts"]
                 ]
-                for c in checks["concepts"]
-            ]
-            if "concepts" in checks
-            else [[concept, None, None, None] for concept in q["expected_concepts"]],
+                if "concepts" in checks
+                else [[concept, None, None, None] for concept in q["expected_concepts"]],
+            )
         )
-    )
     parts.append("</section>")
     if trace:
         parts.append(
             heading(tag, "Evidence and ranking").replace("<section>", "<section class=ranking>")
         )
-        parts.append("<h2>Labeled chunks · ranks in each candidate list</h2>")
-        parts.append(
-            table(
-                ["Chunk", "PDF pages", "Dense", "BM25", "RRF", "Rerank"],
-                [
+        if q["evidence"]:
+            parts.append("<h2>Labeled chunks · ranks in each candidate list</h2>")
+            parts.append(
+                table(
+                    ["Chunk", "PDF pages", "Dense", "BM25", "RRF", "Rerank"],
                     [
-                        uid[:8],
-                        ", ".join(map(str, ev["pdf_pages"])),
-                        *[trace["metrics"][s]["label_ranks"][uid] for s in STAGES],
-                    ]
-                    for uid, ev in q["evidence"].items()
-                ],
+                        [
+                            uid[:8],
+                            ", ".join(map(str, ev["pdf_pages"])),
+                            *[trace["metrics"][s]["label_ranks"][uid] for s in STAGES],
+                        ]
+                        for uid, ev in q["evidence"].items()
+                    ],
+                )
             )
-        )
         for uid, ev in q["evidence"].items():
             parts.append(f"<p class=note>{e(ev['source_file'])} · {e(uid)} · {e(ev['anchor'])}</p>")
         parts.append("<h2>Final context · numbered in prompt order</h2>")
@@ -296,7 +417,8 @@ def case_pages(row, labels):
                         s["id"],
                         ", ".join(uid[:8] for uid in chunk_ids(s)),
                         s["source_file"],
-                        f"{s['page_start']}–{s['page_end']}",
+                        ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in page_spans(s, trace))
+                        or None,
                         ("yes" if s["id"] in checks["cited_ids"] else "no") if gen else None,
                         ", ".join(uid[:8] for uid in chunk_ids(s) if uid in q["evidence"]) or "—",
                     ]
@@ -353,12 +475,22 @@ def write_report(folder: Path, data: dict) -> bool:
     )
     html = folder / "report.html"
     pdf = folder / "report.pdf"
+    worksheet = folder / "manual_review.csv"
+    if data.get("full") and not worksheet.exists():
+        with worksheet.open("x", encoding="utf-8-sig", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["id", "split", "answerable", *DIMENSIONS, "abstention", "notes"])
+            for row in cases:
+                q = row["case"]
+                writer.writerow(
+                    [q["id"], q["split"], q["answerable"], *([""] * (len(DIMENSIONS) + 2))]
+                )
     html.write_text(
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta http-equiv="Content-Security-Policy" content="default-src '
         "'none'; style-src 'unsafe-inline'" + '"><title>Course evaluation</title>'
         f"<style>{CSS}</style><body>"
-        + overview(data)
+        + (full_overview(data) if data.get("full") else overview(data))
         + "".join(case_pages(row, data["labeled_payloads"]) for row in data["cases"])
         + "</body></html>",
         encoding="utf8",
