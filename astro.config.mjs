@@ -9,6 +9,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'RAG Study Assistant',
+      customCss: ['./src/styles/docs.css'],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/hadilbelhaj/study-assistant' }],
       sidebar: [
         { label: 'Overview', link: '/' },

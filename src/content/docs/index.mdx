@@ -1,21 +1,73 @@
 ---
-title: "RAG Study Assistant"
-description: "Find the guide you need to ask a course question, check a citation or inspect the system."
+title: RAG Study Assistant
+description: Ask a course question in French or English and check the cited pages in your lecture PDFs.
+template: splash
+hero:
+  tagline: Ask a course question in French or English and check the cited lecture pages.
+  actions:
+    - text: Ask your first question
+      link: ./tutorials/first-question/
+      icon: right-arrow
+    - text: Explore the architecture
+      link: ./explanation/architecture/
+      variant: secondary
 ---
 
-Find the guide you need to ask a course question, check a citation or inspect the system.
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-| You want to… | Start here |
-| --- | --- |
-| Try a cited answer without the private course library | [First question](tutorials/first-question/) |
-| Prepare or serve course files | [Add a course](how-to/add-course/) · [Deploy with Docker](how-to/deploy-docker/) |
-| Change retrieval inputs | [Change the encoder](how-to/change-embedding-model/) · [Tune chunking](how-to/tune-chunking/) |
-| Check a result | [Manual evaluation](reference/evaluation/) · [Run the checks](how-to/run-evaluations/) |
-| Integrate a client | [API and CLI](reference/api-cli/) · [Schemas](reference/schemas/) |
-| Inspect the repository | [Folder layout](reference/layout/) · [Configuration](reference/config/) |
-| Understand a design choice | [Architecture](explanation/architecture/) · [Retrieval](explanation/retrieval/) · [Trade-offs](explanation/trade-offs/) |
+I built this assistant to turn my engineering course PDFs into searchable passages with page references.
+It answers questions about those passages and uses recent messages to interpret follow-ups.
+I run the web app, search and sessions in Docker Compose, with Ollama on the host.
 
-For contributors, the [style guide](reference/style/) defines the vocabulary and the
-[page inventory](reference/documentation-audit/) identifies historical material.
+## Why I built it
+
+When you revise for an exam, you need the definition your lecturer used.
+A general model can give a plausible answer without ever seeing the lecture.
+Retrieval-augmented generation (RAG) gives the model passages from your courses.
+You can then compare its claims with the pages it cites.
+
+## What you can do
+
+- Search by meaning or by an exact term such as `PreparedStatement`.
+- Ask a follow-up without repeating the topic of your last question.
+- Expand a citation to see the lecture and available page range.
+- Sign back in to reopen saved chats and rate individual answers.
+
+## Tech stack
+
+| Component | Tool | Role |
+| --- | --- | --- |
+| Ingestion | Docling, Lingua | Parse PDFs, detect language and retain page references. |
+| Embeddings | Sentence Transformers, Qwen3-Embedding-0.6B | Encode questions and passages as dense vectors. |
+| Retrieval | Qdrant | Combine dense and BM25 keyword ranks. |
+| Reranking | Qwen3-Reranker-0.6B | Score each candidate against the question. |
+| Generation | Ollama, Qwen2.5:7B | Rewrite follow-ups and answer from labeled passages. |
+| Chat | FastAPI, vanilla JavaScript | Send questions and display answers with their sources. |
+| Storage | Redis, SQLite | Separate sessions and temporary chats from accounts, history and feedback. |
+
+See the [configuration](./reference/config/), [routes](./reference/api-cli/) and [source files](./reference/layout/) behind each component.
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard title="Tutorial" href="./tutorials/first-question/" description="Check a cited answer against a bundled XML lesson." />
+  <LinkCard title="How-to guides" href="./how-to/add-course/" description="Start with one PDF and build a separate course index." />
+  <LinkCard title="Reference" href="./reference/api-cli/" description="Look up chat requests, responses and command-line tools." />
+  <LinkCard title="Explanation" href="./explanation/architecture/" description="Follow a question from chat history to a source label." />
+  <LinkCard title="Manual evaluation" href="./reference/evaluation/" description="Compare retrieval methods and inspect missed citations." />
+  <LinkCard title="Design decisions" href="./decisions/0001-passage-identity/" description="See why passage IDs survive a change of index." />
+</CardGrid>
+
+## Status and limitations
+
+The [tutorial](./tutorials/first-question/) works with one supplied passage.
+For full search, you need your own PDFs, a populated index and local models.
+Everyone with access searches the same course collection. The API handles one
+inference request at a time per process.
+
+The [manual benchmark](./reference/evaluation/#answer-checks-and-failure-cases)
+includes an answer that cited unavailable sources even though the right passages
+reached the model. Check the page before relying on an answer. My separate
+DeepEval study is still in progress.
 
 Last verified · 2026-12-27
