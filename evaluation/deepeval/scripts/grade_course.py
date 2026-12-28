@@ -38,6 +38,7 @@ def course_config(requests):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", default="v1-benchmark")
     parser.add_argument("--confirmed-free", action="store_true", required=True)
     parser.add_argument("--allow-course-upload", action="store_true", required=True)
     parser.add_argument("--requests", type=int, required=True)
@@ -46,18 +47,19 @@ def main():
     if Path(sys.prefix).resolve() != (ROOT / ".venv-eval").resolve() or not sys.flags.isolated:
         parser.error("Run through the benchmark launcher.")
     sys.path.insert(0, str(ROOT))
-    from evaluation.deepeval.benchmark import OUTPUT, approved, judge_cases, read_run
+    from evaluation.deepeval.benchmark import approved, judge_cases, read_run, run_folder
     from evaluation.deepeval.comparison import ComparisonJudge, JudgeError
 
     cases = approved()
-    _, rows, digest = read_run(OUTPUT, cases)
+    folder = run_folder(args.run)
+    _, rows, digest = read_run(folder, cases)
     inputs = judge_cases(cases, rows)
     try:
         with ComparisonJudge(
             course_config(args.requests), confirmed_free=args.confirmed_free
         ) as judge:
             complete = grade(
-                judge, OUTPUT, inputs, digest, resume_interrupted=args.resume_interrupted
+                judge, folder, inputs, digest, resume_interrupted=args.resume_interrupted
             )
             print(f"Session requests: {judge.report()['requests']}", flush=True)
             return 0 if complete else 2
