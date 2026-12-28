@@ -52,9 +52,14 @@ Keep raw answers, prompts and course passages out of Git.
 
 ## Inspect the delivery artifact
 
-After a successful GitHub Actions run, open **DeepEval and documentation**
-and download **study-assistant-docs**. Inspect the static site before publishing.
-The workflow leaves the production site unchanged.
+Open **Actions → Software quality, DeepEval and documentation** on GitHub.
+Select the run for your commit. Download **study-assistant-docs** to inspect
+the static files that passed the link checks.
+
+On a pull request, expect **Publish documentation** to be skipped.
+After merging, open the push run on `main`. Check that all five checks
+passed and that **Publish documentation** verified the home page,
+the DeepEval results and the search script on the public site.
 
 See [how the checks work](../../explanation/deepeval/) and the
 [published results](../../reference/deepeval/).
