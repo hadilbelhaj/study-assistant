@@ -28,7 +28,7 @@ Locate the code, operator tools, public results and private data.
 | `tests/` | Unit tests for processing, retrieval, generation, authentication and storage |
 | `src/content/docs/`, `astro.config.mjs` | Starlight pages and sidebar navigation |
 | `tools/docs/` | Reference generator, numeric benchmark snapshots and verification scripts |
-| `.github/workflows/docs.yml` | Offline DeepEval checks and delivery of the static documentation artifact |
+| `.github/workflows/ci.yml` | Ruff, Python tests, CPU image build, offline DeepEval checks, site build and Vercel deployment from `main` |
 | `documentation/` | Separate hand-written Vercel portfolio site |
 
 The package definition in `pyproject.toml` includes the frontend and excludes

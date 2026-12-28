@@ -79,7 +79,7 @@ and metric pair once. The local refusal and citation checks stayed separate.
 ## What runs in continuous integration
 
 The [GitHub Actions workflow](../../how-to/verify-deepeval/) in
-`.github/workflows/docs.yml` separates the
+`.github/workflows/ci.yml` separates the
 private experiment from public verification.
 
 1. A Windows job loads the pinned DeepEval environment. It runs real metric
@@ -92,8 +92,12 @@ private experiment from public verification.
 
 The workflow tests the scoring code and the published record. It cannot
 measure a new prompt's answer quality without collecting and grading fresh
-answers. That experiment remains an explicit local step. The workflow has
-no Vercel deployment step.
+answers. You still run that experiment locally.
+
+On a push to `main`, GitHub waits for those two jobs, Ruff, the Python
+tests and the CPU Docker build. The deployment job sends the checked
+site to Vercel and verifies that the commit is still current before
+switching the public URL. Pull requests run the checks without publishing.
 
 See the [results and failure cases](../../reference/deepeval/).
 

@@ -1,4 +1,4 @@
-name: Software quality
+name: Software quality, DeepEval and documentation
 
 on: [push, pull_request, workflow_dispatch]
 
@@ -7,7 +7,7 @@ permissions:
 
 concurrency:
   group: software-quality-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   lint:
@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.13"
       - run: python -m pip install ruff==0.16.4
@@ -35,10 +35,10 @@ jobs:
       DEEPEVAL_DISABLE_DOTENV: "1"
       DEEPEVAL_TELEMETRY_OPT_OUT: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.13"
           cache: pip
@@ -57,8 +57,160 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       # Check packaging without starting services or publishing an image.
       - run: docker build --build-arg TORCH_VARIANT=cpu --tag rag-study-assistant:ci .
+
+  deepeval:
+    name: Offline DeepEval regression tests
+    # The existing wheel hashes target CPython 3.13 on Windows x64.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      DEEPEVAL_DISABLE_DOTENV: "1"
+      DEEPEVAL_DISABLE_LEGACY_KEYFILE: "1"
+      DEEPEVAL_TELEMETRY_OPT_OUT: "1"
+      DEEPEVAL_FILE_SYSTEM: READ_ONLY
+      HF_HUB_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+          architecture: x64
+          cache: pip
+          cache-dependency-path: evaluation/deepeval/requirements-windows-py313.lock
+      - run: python -m venv .venv-eval
+      - name: Install the locked judge environment
+        run: >-
+          .\.venv-eval\Scripts\python.exe -I -m pip --isolated install
+          --only-binary=:all: --require-hashes -r evaluation/deepeval/requirements-windows-py313.lock
+      - run: .\.venv-eval\Scripts\python.exe -I -m pip check
+      - name: Check imports without network access
+        run: .\.venv-eval\Scripts\python.exe -I -B evaluation/deepeval/scripts/check_environment.py
+      - name: Replay synthetic decisions through DeepEval with simulated providers
+        run: .\.venv-eval\Scripts\python.exe -I -B evaluation/deepeval/scripts/check_judges.py
+      - name: Check evidence, context, scoring and refusal handling
+        # The full capture/resume test imports the app's PyTorch reranker. Run it locally.
+        run: >-
+          .\.venv-eval\Scripts\python.exe -B -m pytest -q -p no:cacheprovider
+          tests/test_goldens.py tests/test_collect_pilot.py tests/test_context.py
+          tests/test_course_benchmark.py tests/test_deepeval_results.py
+          --deselect=tests/test_course_benchmark.py::test_capture_resume_and_private_report
+
+  build:
+    needs: deepeval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/docs/requirements.txt
+      - name: Install documentation dependencies
+        run: python -m pip install -r tools/docs/requirements.txt
+      - name: Check generated reference and benchmark tables
+        run: |
+          python tools/docs/generate.py
+          python tools/docs/manual.py
+          python tools/docs/judge_results.py
+      - name: Build the site
+        run: npm run build
+      - name: Check local links, assets and anchors
+        run: python tools/docs/check_links.py dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: study-assistant-docs
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+
+  deploy:
+    name: Publish documentation
+    needs: [lint, tests, image, deepeval, build]
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'hadilbelhaj/study-assistant'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: production
+      url: https://rag-study-assistant-docs.vercel.app
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      # No checkout here. Only the public files from this run reach Vercel.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: study-assistant-docs
+          path: site
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+      - name: Install the Vercel CLI
+        run: npm install --global vercel@69.10.0
+      - name: Stage the checked static site without changing the public domain
+        id: stage
+        working-directory: site
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${VERCEL_TOKEN:?Missing production secret VERCEL_TOKEN}"
+          : "${VERCEL_ORG_ID:?Missing production team ID}"
+          : "${VERCEL_PROJECT_ID:?Missing production project ID}"
+          test -s index.html
+          test -s reference/deepeval/index.html
+          test -s pagefind/pagefind.js
+          url="$(vercel deploy --prod --skip-domain --yes --meta sourceCommit="$GITHUB_SHA")"
+          [[ "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
+          vercel inspect "$url" --wait --timeout 4m
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Refuse to publish a superseded commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "::error::main has moved. Only the latest commit may go live."
+            exit 1
+          fi
+      - name: Promote the staged deployment
+        working-directory: site
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DEPLOYMENT_URL: ${{ steps.stage.outputs.url }}
+        run: vercel promote "$DEPLOYMENT_URL" --yes
+      - name: Compare live pages with the checked files
+        run: |
+          set -euo pipefail
+          for path in index.html reference/deepeval/index.html pagefind/pagefind.js; do
+            url="https://rag-study-assistant-docs.vercel.app/${path%index.html}"
+            for attempt in {1..6}; do
+              if curl -fsS --max-time 15 "$url" -o live && cmp -s "site/$path" live; then
+                echo "Verified $url"
+                break
+              fi
+              if [ "$attempt" = 6 ]; then
+                echo "::error::Could not verify $url"
+                exit 1
+              fi
+              sleep 5
+            done
+          done
