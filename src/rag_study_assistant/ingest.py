@@ -4,21 +4,23 @@ PDF -> DoclingDocument -> language detection -> HybridChunker
 -> validated Chunk objects -> JSONL
 """
 
+from __future__ import annotations
+
 import hashlib
 import json
 import logging
 import re
 import uuid
 from pathlib import Path
-
-from docling.chunking import HybridChunker
-from docling.document_converter import DocumentConverter
-from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
-from transformers import AutoTokenizer
+from typing import TYPE_CHECKING
 
 from rag_study_assistant.config import get_config
 from rag_study_assistant.language import detect_language
 from rag_study_assistant.schemas import Chunk
+
+if TYPE_CHECKING:
+    from docling.chunking import HybridChunker
+    from docling.document_converter import DocumentConverter
 
 logger = logging.getLogger(__name__)
 
@@ -127,6 +129,10 @@ def resolve_metadata(pdf_path: Path, raw_dir: Path) -> dict:
 
 def build_chunker(config) -> HybridChunker:
     """Build a HybridChunker aligned with the embedding model tokenizer."""
+    from docling.chunking import HybridChunker
+    from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
+    from transformers import AutoTokenizer
+
     tokenizer = HuggingFaceTokenizer(
         tokenizer=AutoTokenizer.from_pretrained(config.embedding.model),
         max_tokens=config.chunking.chunk_size_tokens,
@@ -304,6 +310,8 @@ def process_pdf(
 
 def main() -> None:
     """Run batch ingestion."""
+    from docling.document_converter import DocumentConverter
+
     logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
 
     config = get_config()
