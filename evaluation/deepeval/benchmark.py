@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 from unittest.mock import patch
 
@@ -13,6 +14,15 @@ from .scripts import collect_pilot as pilot
 OUTPUT = pilot.OUTPUT.parent / "v1-benchmark"
 METRICS = ("faithfulness", "relevancy", "correctness")
 CURRENT = "50/50"
+
+
+def run_folder(name: str) -> Path:
+    """Keep baseline and candidate checkpoints in separate private folders."""
+    if name == OUTPUT.name:
+        return OUTPUT
+    if not re.fullmatch(r"candidate-[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}", name):
+        raise ValueError("Use v1-benchmark or a name such as candidate-01.")
+    return OUTPUT.parent / name
 
 
 def approved():
@@ -128,7 +138,7 @@ def collect(folder, cases):
         raise ValueError("Pipeline changed. Keep the existing checkpoint separate.")
     if not previous:
         pilot._write(manifest, json.dumps(fixed, indent=2).encode())
-    reused = compatible_pilot(settings, cases)
+    reused = compatible_pilot(settings, cases) if folder == OUTPUT else {}
     corpus = None
     saved = path.read_bytes() if path.exists() else b""
     for i, (uid, (split, case)) in enumerate(cases.items(), 1):

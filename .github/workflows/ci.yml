@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install ruff==0.16.4
-      - run: python -m ruff check --output-format=github src tests
+      - run: python -m ruff check --output-format=github src tests evaluation/regression
 
   tests:
     name: Python tests
@@ -50,6 +50,9 @@ jobs:
           python -m pip check
       - name: Run all tests and show reasons for skips
         run: python -m pytest -q -rs tests
+      - name: Check RAG ranking and generation behavior offline
+        shell: bash
+        run: python -m evaluation.regression | tee -a "$GITHUB_STEP_SUMMARY"
 
   image:
     name: Docker build (CPU)

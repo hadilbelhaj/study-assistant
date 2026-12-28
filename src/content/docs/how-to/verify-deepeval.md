@@ -61,6 +61,7 @@ After merging, open the push run on `main`. Check that all five checks
 passed and that **Publish documentation** verified the home page,
 the DeepEval results and the search script on the public site.
 
+To compare a new run, [check for RAG regressions](../check-regressions/).
 See [how the checks work](../../explanation/deepeval/) and the
 [published results](../../reference/deepeval/).
 

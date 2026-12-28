@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from evaluation.deepeval.benchmark import OUTPUT, approved, collect
+from evaluation.deepeval.benchmark import OUTPUT, approved, collect, run_folder
 from evaluation.deepeval.benchmark_report import publish
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def options(argv):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", default=OUTPUT.name, help="v1-benchmark or candidate-NAME")
     parser.add_argument(
         "--report-only", action="store_true", help="Use existing checkpoints offline"
     )
@@ -29,6 +30,10 @@ def options(argv):
         help="After checking provider usage for an interrupted metric",
     )
     args = parser.parse_args(argv)
+    try:
+        run_folder(args.run)
+    except ValueError as exc:
+        parser.error(str(exc))
     if (
         args.requests is not None
         or args.confirmed_free
@@ -53,16 +58,17 @@ def main():
     if Path(sys.prefix).resolve() != (ROOT / ".venv").resolve():
         raise SystemExit("Run the launcher with the application .venv.")
     cases = approved()
+    folder = run_folder(args.run)
     if args.report_only:
-        if not (OUTPUT / "manifest.json").exists():
+        if not (folder / "manifest.json").exists():
             raise SystemExit("No local run yet. Run without --report-only first.")
-        publish(OUTPUT, cases)
+        publish(folder, cases)
         return 0
     try:
-        collect(OUTPUT, cases)
+        collect(folder, cases)
     finally:
-        if (OUTPUT / "manifest.json").exists():
-            publish(OUTPUT, cases)
+        if (folder / "manifest.json").exists():
+            publish(folder, cases)
     if not args.requests:
         print("Local checks only. No data sent to Groq.")
         return 0
@@ -72,11 +78,15 @@ def main():
         result = subprocess.run(
             [str(python), "-I", "-u", "-B", str(worker), *sys.argv[1:]], cwd=ROOT, check=False
         )
-        if result.returncode == 2:
-            print("Grading paused. Check the log and remaining free allowance before resuming.")
-        return result.returncode
     finally:
-        publish(OUTPUT, cases)
+        publish(folder, cases)
+    if result.returncode == 2:
+        print("Grading paused. Check the log and remaining free allowance before resuming.")
+    if result.returncode == 0 and folder != OUTPUT:
+        from evaluation.regression.__main__ import main as compare
+
+        return compare(["--deepeval-run", args.run])
+    return result.returncode
 
 
 if __name__ == "__main__":
