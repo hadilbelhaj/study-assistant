@@ -9,6 +9,7 @@ if [[ ${GITHUB_REPOSITORY:-} != hadilbelhaj/study-assistant ||
     exit 1
 fi
 : "${GH_TOKEN:?Missing GitHub Actions token}"
+: "${GHCR_PACKAGE_ID:?Set the numeric ID of the verified private package}"
 image="ghcr.io/$GITHUB_REPOSITORY"
 tag="$image:sha-$GITHUB_SHA"
 
@@ -21,9 +22,16 @@ check_main() {
     fi
 }
 
-# New GHCR packages start private. Reject an existing public package too.
+# A missing package also denies anonymous pulls. Never create one from this
+# public repository. Require positive confirmation of existing private access.
 check_private() {
-    local status
+    local status package
+    if ! package=$(gh api users/hadilbelhaj/packages/container/study-assistant \
+        --jq '[.id,.visibility] | @tsv') ||
+       [[ $package != "$GHCR_PACKAGE_ID"$'\t'private ]]; then
+        echo "::error::A pre-existing private GHCR package with Actions access is required."
+        exit 1
+    fi
     status=$(curl -sS --max-time 20 --retry 2 -o /dev/null -w '%{http_code}' \
         "https://ghcr.io/token?service=ghcr.io&scope=repository:$GITHUB_REPOSITORY:pull")
     if [[ $status != 403 && $status != 401 ]]; then
@@ -63,12 +71,16 @@ if [[ -z $digest ]]; then
         cache=(--cache-from "type=registry,ref=$image:latest")
     fi
     docker buildx create --driver docker-container --use
-    docker buildx build --platform linux/amd64 --build-arg TORCH_VARIANT=cu130 \
-        --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
-        --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-        --label "org.opencontainers.image.version=sha-$GITHUB_SHA" \
-        "${cache[@]}" --cache-to type=inline \
-        --metadata-file "$metadata" --tag "$tag" --push .
+    build=(docker buildx build --platform linux/amd64 --build-arg TORCH_VARIANT=cu130
+        --label "org.opencontainers.image.revision=$GITHUB_SHA"
+        --label "org.opencontainers.image.version=sha-$GITHUB_SHA"
+        "${cache[@]}")
+    # Finish the expensive build first. Recheck the destination before exporting
+    # the cached result, in case the package was removed while the build ran.
+    "${build[@]}" --output type=cacheonly .
+    check_main
+    check_private
+    "${build[@]}" --cache-to type=inline --metadata-file "$metadata" --tag "$tag" --push .
     digest=$(jq -er '."containerimage.digest"' "$metadata")
 fi
 
