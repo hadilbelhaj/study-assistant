@@ -5,8 +5,8 @@ import math
 from collections import defaultdict
 from statistics import mean
 
+from documentation.tools import judge_results, manual
 from evaluation.manual.answer_checks import citation_ids
-from tools.docs import judge_results, manual
 
 from . import replay
 

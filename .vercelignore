@@ -1,19 +1,2 @@
-# Only send the static documentation project when deploying from this root.
+# Publish the verified documentation/dist artifact only. Exclude this checkout.
 *
-!astro.config.mjs
-!package.json
-!package-lock.json
-!tsconfig.json
-!src/
-src/*
-!src/content.config.ts
-!src/content/
-!src/content/**
-!src/components/
-!src/components/**
-!src/assets/
-!src/assets/**
-!src/styles/
-!src/styles/**
-!public/
-!public/**

@@ -4,8 +4,8 @@ import argparse
 import re
 import sys
 
+from documentation.tools import manual
 from evaluation.deepeval.benchmark import run_folder
-from tools.docs import manual
 
 from .compare import Comparison, deepeval_run, manual_run, offline
 

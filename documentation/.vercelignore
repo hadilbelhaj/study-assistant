@@ -1,0 +1,17 @@
+# Allow only site sources. Keep handovers, evaluation notes and tools local.
+*
+!astro.config.mjs
+!package.json
+!package-lock.json
+!tsconfig.json
+!src/
+src/*
+!src/content.config.ts
+!src/content/
+!src/content/**
+!src/components/
+!src/components/**
+!src/styles/
+!src/styles/**
+!public/
+!public/**
