@@ -11,7 +11,7 @@ Locate the code, operator tools, public results and private data.
 | --- | --- |
 | `src/rag_study_assistant` | `accounts.py`, `config.py`, `context.py`, `conversation_store.py`, `database.py`, `embed.py`, `feedback.py`, `generate.py`, `history.py`, `ingest.py`, `invitations.py`, `language.py`, `ollama_client.py`, `qdrant_storage.py`, `query_rewriter.py`, `rag.py`, `reranker.py`, `retrieve.py`, `router.py`, `schemas.py`, `verification_email.py` |
 | `src/rag_study_assistant/api` | `auth.py`, `main.py`, `schemas.py` |
-| `scripts` | `check_redis.py`, `index_qdrant.py`, `reset_qdrant.py`, `run_cli.py` |
+| `scripts` | `check_gpu.py`, `check_redis.py`, `deploy_api.py`, `index_qdrant.py`, `reset_qdrant.py`, `run_cli.py` |
 
 <!-- end -->
 
