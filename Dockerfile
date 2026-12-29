@@ -24,7 +24,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     | pip install --timeout 120 --retries 5 --progress-bar off -r /dev/stdin
 
 COPY README.md ./
-COPY src/ ./src/
+COPY src/rag_study_assistant/ ./src/rag_study_assistant/
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --no-deps . && pip check
 
@@ -38,6 +38,24 @@ RUN useradd --create-home --uid 10001 app \
     && chown -R app:app /app
 
 USER app
+
+# Verify the installed runtime without model downloads, services or a GPU device.
+RUN --network=none python - <<'PY'
+import os
+import torch
+from rag_study_assistant.api.auth import FRONTEND_DIR
+from rag_study_assistant.api.main import liveness
+from rag_study_assistant.config import get_config
+
+assert os.getuid() == 10001
+assert liveness() == {"status": "alive"}
+assert get_config().generation.model
+for asset in ("index.html", "login.html", "app.js", "login.js", "style.css"):
+    assert (FRONTEND_DIR / asset).stat().st_size > 0, asset
+variant = "cu" + torch.version.cuda.replace(".", "") if torch.version.cuda else "cpu"
+assert variant == os.environ["TORCH_VARIANT"], variant
+print(f"Verified API, frontend and PyTorch {variant}")
+PY
 
 EXPOSE 8000
 

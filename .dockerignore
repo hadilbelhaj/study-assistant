@@ -1,24 +1,10 @@
 
-.venv/
-.git/
-.pytest_cache/
-.ruff_cache/
-__pycache__/
-*.py[cod]
-.env
-.env.*
-docker-compose.override.yml
-!.env.example
-data/
-notebooks/
-evaluation/
-.pytest_cache/
-.ruff_cache/
-# Isolated evaluation environment
-.venv-eval/
-
-# Starlight documentation
-node_modules/
-.astro/
-dist/
-.vercel/
+# Send only the API package, its static UI and the files needed for installation.
+**
+!pyproject.toml
+!README.md
+!config.yaml
+!src/rag_study_assistant/**/*.py
+!src/rag_study_assistant/frontend/*.html
+!src/rag_study_assistant/frontend/*.css
+!src/rag_study_assistant/frontend/*.js

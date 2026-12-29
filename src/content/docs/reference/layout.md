@@ -28,11 +28,12 @@ Locate the code, operator tools, public results and private data.
 | `tests/` | Unit tests for processing, retrieval, generation, authentication and storage |
 | `src/content/docs/`, `astro.config.mjs` | Starlight pages and sidebar navigation |
 | `tools/docs/` | Reference generator, numeric benchmark snapshots and verification scripts |
-| `.github/workflows/ci.yml` | Ruff, Python tests, CPU image build, offline DeepEval checks, site build and Vercel deployment from `main` |
+| `.github/workflows/ci.yml` | Ruff, Python tests, CPU image build, offline DeepEval checks and site build. Passing pushes to `main` publish the docs and [private CUDA image](../container-image/). |
+| `tools/ci/` | Image publishing script and offline registry tests |
 | `documentation/` | Separate hand-written Vercel portfolio site |
 
 The package definition in `pyproject.toml` includes the frontend and excludes
 the course data. The evaluation directory layout can vary by checkout.
 See [the audit](../documentation-audit/) for historical pages.
 
-Last verified · 2026-12-28
+Last verified · 2026-12-29

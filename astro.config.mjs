@@ -29,7 +29,7 @@ export default defineConfig({
         ] },
         { label: 'Reference', items: [
           'reference/deepeval', 'reference/evaluation', 'reference/config', 'reference/api-cli',
-          'reference/schemas', 'reference/layout',
+          'reference/schemas', 'reference/container-image', 'reference/layout',
         ] },
         { label: 'Explanation', items: [
           'explanation/architecture', 'explanation/retrieval', 'explanation/deepeval',
