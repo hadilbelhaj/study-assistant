@@ -164,7 +164,7 @@ jobs:
       - name: Publish and verify the private image
         env:
           GH_TOKEN: ${{ github.token }}
-            GHCR_PACKAGE_ID: ${{ vars.GHCR_PACKAGE_ID }}
+          GHCR_PACKAGE_ID: ${{ vars.GHCR_PACKAGE_ID }}
         run: bash tools/ci/publish-image.sh
 
   deploy:
