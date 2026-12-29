@@ -2,6 +2,7 @@
 
 import json
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -11,7 +12,8 @@ from evaluation.manual import comparison_report
 
 
 def test_proposal_matches_research():
-    memo = (cp.HERE / "PROMPT_RESEARCH.md").read_text("utf8")
+    root = Path(__file__).resolve().parents[1]
+    memo = (root / "documentation/evaluation/manual/PROMPT_RESEARCH.md").read_text("utf8")
     for template in (cp.REFINED_SYSTEM, cp.REFINED_USER):
         assert f"```text\n{template}\n```" in memo
 

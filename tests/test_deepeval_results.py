@@ -5,7 +5,7 @@ import io
 
 import pytest
 
-from tools.docs.judge_results import FIELDS, SNAPSHOT, read_rows, results
+from documentation.tools.judge_results import FIELDS, SNAPSHOT, read_rows, results
 
 
 def test_reproduces_saved_split_denominators_and_pass_counts():

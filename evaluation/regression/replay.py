@@ -6,8 +6,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from documentation.tools import judge_results, manual
 from evaluation.manual.answer_checks import citation_ids
-from tools.docs import judge_results, manual
 
 FIXTURE = Path(__file__).with_name("replay-v1.json")
 REFUSAL = "Ce n'est pas dans vos documents fournis."

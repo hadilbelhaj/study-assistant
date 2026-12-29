@@ -3,7 +3,7 @@
 ## Mission and working contract
 Build a reliable, course-grounded French/English study assistant. Prioritize correctness, evidence, maintainability and reproducibility over new infrastructure. Work incrementally: inspect, establish baseline, propose a small change, obtain approval for significant changes, implement, test, report. Explain trade-offs and uncertainty. Do not overengineer.
 
-Read `docs/PROJECT_CONTEXT.md` and `docs/DEVELOPMENT_STATUS.md` before working. These are historical handover notes, not a substitute for inspecting the current checkout. Actual code, configuration and observed runtime evidence take precedence; report discrepancies. Check `git status --short` and preserve user changes. Never reset, clean, overwrite unrelated work, commit or push without permission.
+Read `documentation/notes/PROJECT_CONTEXT.md` and `documentation/notes/DEVELOPMENT_STATUS.md` before working. These are historical handover notes, not a substitute for inspecting the current checkout. Actual code, configuration and observed runtime evidence take precedence; report discrepancies. Check `git status --short` and preserve user changes. Never reset, clean, overwrite unrelated work, commit or push without permission.
 
 ## Engineering rules
 - Use the existing `src/rag_study_assistant` package and public interfaces; prefer small cohesive changes over parallel implementations. Keep ingestion, storage, retrieval, reranking, context assembly and generation independently testable. Preserve `rag_query()` as the application orchestration entry point unless evidence warrants a reviewed change.
