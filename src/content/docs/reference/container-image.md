@@ -53,5 +53,7 @@ The image includes the API, web interface and application defaults.
 Course files, model weights, account data and local credentials stay outside
 the build context. Publishing leaves the [local Docker Compose setup](../../how-to/deploy-docker/)
 and its volumes unchanged.
+Follow [Deploy or roll back the API](../../how-to/release-api/) to test a digest
+on your laptop and switch the service.
 
 Last verified · 2026-12-29

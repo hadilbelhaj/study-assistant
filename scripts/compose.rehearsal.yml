@@ -1,0 +1,27 @@
+services:
+  api:
+    extends:
+      file: ../docker-compose.yml
+      service: api
+    depends_on: !reset {}
+    restart: "no"
+    ports: !override
+      - "127.0.0.1::8000"
+    environment:
+      HF_HUB_OFFLINE: "1"
+      PUBLIC_SIGNUP: "0"
+      REDIS_URL: redis://redis:6379/15
+    volumes: !override
+      - hf_cache:/app/model_cache:ro
+      - type: tmpfs
+        target: /app/data
+        tmpfs:
+          mode: 01777
+networks:
+  default:
+    external: true
+    name: rag-study-assistant_default
+volumes:
+  hf_cache:
+    external: true
+    name: rag-study-assistant_hf_cache

@@ -2,7 +2,7 @@ services:
 
   api:
     build: .
-    image: rag-study-assistant:local
+    image: "${STUDY_API_IMAGE:-rag-study-assistant:local}"
     gpus: all
 
     ports:
