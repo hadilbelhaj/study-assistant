@@ -63,6 +63,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Test image publication rules with a simulated registry
+        run: bash tools/ci/test-publish-image.sh
       # Check packaging without starting services or publishing an image.
       - run: docker build --build-arg TORCH_VARIANT=cpu --tag rag-study-assistant:ci .
 
@@ -141,6 +143,27 @@ jobs:
           path: dist/
           if-no-files-found: error
           overwrite: true
+
+  publish_image:
+    name: Publish CUDA image
+    needs: [lint, tests, image, deepeval, build]
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'hadilbelhaj/study-assistant'
+    permissions:
+      contents: read
+      packages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Publish and verify the private image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci/publish-image.sh
 
   deploy:
     name: Publish documentation
