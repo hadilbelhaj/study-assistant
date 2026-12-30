@@ -1,5 +1,13 @@
 "use strict";
 
+// The account screens have no theme control. Match the device preference.
+const lightMode = matchMedia("(prefers-color-scheme: light)");
+function syncTheme() {
+    document.documentElement.classList.toggle("light", lightMode.matches);
+}
+syncTheme();
+lightMode.addEventListener("change", syncTheme);
+
 const form = document.querySelector("#sign-in");
 const submit = form.querySelector("button");
 const fields = form.elements;

@@ -246,6 +246,25 @@ function renderAnswer(turn, text, citations, messageId, rating = null, comment =
     }
 }
 
+// Choose the immediate status text locally. The API still determines the answer language.
+function loadingLanguage(question) {
+    const requested = question.match(/\b(?:in|en)\s+(english|anglais|french|fran[çc]ais)\b/i);
+    if (requested) return /^(english|anglais)$/i.test(requested[1]) ? "en" : "fr";
+
+    const suggestion = Array.from(welcome.querySelectorAll(".suggestions span[lang]"))
+        .find(span => span.textContent === question);
+    if (suggestion) return suggestion.lang;
+
+    const words = question.toLowerCase().match(/\p{L}+/gu) || [];
+    const french = /^(qui|que|quoi|quelles?|quels?|quand|comment|pourquoi|où|est|sont|le|la|les|des|du|une?|et|dans|pour|avec|entre|sur|peux|explique|donne|définis|résume)$/;
+    const english = /^(who|what|which|when|how|why|where|is|are|the|an|and|in|for|with|between|can|explain|give|define|summarize)$/;
+    for (const word of words) {
+        if (french.test(word)) return "fr";
+        if (english.test(word)) return "en";
+    }
+    return /[àâçéèêëîïôùûüœ]/i.test(question) ? "fr" : "en";
+}
+
 async function send(question, retry = false) {
     if (isSending || loadingChat || !question) return;
     isSending = true;
@@ -260,7 +279,10 @@ async function send(question, retry = false) {
         prepare("");
     }
     const turn = createElement("div", "turn", "");
-    const answer = createElement("article", "response pending", "Je consulte vos supports de cours...");
+    const lang = loadingLanguage(question);
+    const answer = createElement("article", "response pending", lang === "fr"
+        ? "Je consulte vos supports de cours…" : "Checking your course materials…");
+    answer.lang = lang;
     turn.append(answer);
     messages.append(turn);
     regenerate.hidden = true;
@@ -296,6 +318,7 @@ async function send(question, retry = false) {
             notify(error.message);
         } else {
             answer.textContent = error.message;
+            answer.lang = "en";
             answer.classList.add("error");
         }
     } finally {
@@ -342,29 +365,33 @@ document.addEventListener("pointerdown", event => {
 });
 
 function setRail(open) {
+    const drawer = mobile.matches && open;
     brandHelp.hidden = true;
     workspace.classList.toggle("collapsed", !mobile.matches && !open);
-    workspace.classList.toggle("drawer", mobile.matches && open);
-    $(".scrim").hidden = !(mobile.matches && open);
+    workspace.classList.toggle("drawer", drawer);
+    $(".scrim").hidden = !drawer;
+    $(".topbar").inert = $(".thread").inert = drawer;
     document.querySelectorAll(".toggle-rail").forEach(el => {
         el.setAttribute("aria-expanded", String(open));
     });
 }
 mobile.addEventListener("change", () => setRail(!mobile.matches));
 setRail(!mobile.matches);
-$(".open-rail").onclick = () => setRail(true);
-$(".brand .toggle-rail").onclick = $(".scrim").onclick = () => setRail(false);
+$(".open-rail").onclick = () => {
+    setRail(true);
+    $(".brand .toggle-rail").focus();
+};
+function closeRail() {
+    setRail(false);
+    $(".open-rail").focus();
+}
+$(".brand .toggle-rail").onclick = $(".scrim").onclick = closeRail;
 document.addEventListener("keydown", event => {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || $("dialog[open], :popover-open")) return;
     if (!brandHelp.hidden) brandHelp.hidden = true;
-    else if (mobile.matches) setRail(false);
+    else if (workspace.classList.contains("drawer")) closeRail();
 });
 
-function focusChat() {
-    if (mobile.matches) setRail(false);
-    input.focus();
-}
-$("#helper").onclick = focusChat;
 function newConversation() {
     if (isSending || loadingChat) return;
     messages.replaceChildren();
@@ -376,9 +403,9 @@ function newConversation() {
     highlightChat();
     lastQuestion = "";
     regenerate.hidden = true;
-    prepare("");
     $("#conversations").hidePopover();
-    focusChat();
+    if (mobile.matches) setRail(false);
+    prepare("");
 }
 $("#new-chat-button").onclick = $("[data-new]").onclick = newConversation;
 
@@ -459,7 +486,7 @@ async function openChat(id) {
         search.value = input.value = "";
         resizeInput();
         highlightChat();
-        if (mobile.matches) setRail(false);
+        if (mobile.matches) closeRail();
         scrollToBottom();
     } catch {
         notify("Couldn’t open this chat. It may have expired.");
@@ -496,13 +523,6 @@ welcome.querySelectorAll(".suggestions button").forEach(button => {
     button.onclick = () => prepare(button.querySelector("span").textContent);
 });
 
-document.querySelectorAll("[data-prompt]").forEach(button => {
-    button.onclick = () => {
-        $("#templates").hidePopover();
-        prepare(button.dataset.prompt);
-        focusChat();
-    };
-});
 document.querySelectorAll("[data-theme-toggle]").forEach(button => {
     button.onclick = () => {
         const light = document.documentElement.classList.toggle("light");
@@ -526,7 +546,7 @@ search.onkeydown = event => {
     if (event.key !== "Enter") return;
     const match = messages.querySelector(".match");
     if (match) {
-        if (mobile.matches) setRail(false);
+        if (mobile.matches) closeRail();
         match.scrollIntoView({block: "center"});
     } else notify("No matching messages");
 };
@@ -535,19 +555,12 @@ $("#stats").onbeforetoggle = () => {
     $("#stats").textContent = "Questions: " + messages.querySelectorAll(".question").length +
         " · Sources: " + messages.querySelectorAll(".source-card").length;
 };
-async function checkConnection() {
-    try {
-        const response = location.protocol !== "file:" && await fetch("/health/ready");
-        if (response.status === 401) return leaveChat();
-        $("#status").textContent = response.ok ? "Assistant online" : "Assistant unavailable";
-    } catch {
-        $("#status").textContent = "Assistant unavailable";
-    }
+// Keep the initial session check even without a status popover.
+if (location.protocol !== "file:") {
+    fetch("/health/ready").then(response => {
+        if (response.status === 401) leaveChat();
+    }).catch(() => {}); // History and chat report connection failures in context.
 }
-$("#status").ontoggle = event => {
-    if (event.newState === "open") checkConnection();
-};
-checkConnection();
 
 $("#attach").onclick = () => $("#text-file").click();
 $("#text-file").onchange = async event => {
